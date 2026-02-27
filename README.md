@@ -24,6 +24,16 @@ To play on Chromebook, export to Web (HTML5) and run the exported build in Chrom
 
 The game autosaves to `user://save.json` (Godot user data folder).
 
+## Core structure
+
+- Data: `scripts/game_data.gd` loads `data/*.json`
+- State/save: `scripts/game_state.gd` (autoload) saves to `user://save.json`
+- Narrative:
+  - `scripts/dialogue_text_db.gd` parses `data/dialogue/*.dlg`
+  - `scripts/dialogue_runner.gd` runs dialogue logic (UI-agnostic)
+- Combat:
+  - `scripts/combat_engine.gd` runs turn logic (UI-agnostic)
+
 ## Next steps
 
 - Write dialogue in `data/dialogue/*.dlg` (plain text) and keep IDs stable.
