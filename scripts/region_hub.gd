@@ -11,7 +11,6 @@ func _ready() -> void:
 	$Panel/Root/Header/Back.pressed.connect(func(): back_to_world_map.emit())
 	$Panel/Root/Footer/Combat.pressed.connect(func(): start_combat.emit())
 	$Panel/Root/Body/Party/PartyActions/RecruitBrann.pressed.connect(_on_recruit_brann)
-	$Panel/Root/Body/Party/PartyActions/DismissBrann.pressed.connect(_on_dismiss_brann)
 	_refresh()
 
 func _refresh() -> void:
@@ -41,24 +40,33 @@ func _refresh_party() -> void:
 	for child in $Panel/Root/Body/Party/PartyList.get_children():
 		child.queue_free()
 
-	for member_id in game_state.party:
+	for companion_id in game_state.roster:
+		var row := HBoxContainer.new()
+
 		var label := Label.new()
-		if member_id == "player":
-			label.text = "You"
-		else:
-			var name := GameData.get_companion_name(member_id)
-			var approval := game_state.get_approval(member_id)
-			label.text = "%s (approval %d)" % [name, approval]
-		$Panel/Root/Body/Party/PartyList.add_child(label)
+		var name := GameData.get_companion_name(companion_id)
+		var approval := game_state.get_approval(companion_id)
+		label.text = "%s (approval %d)" % [name, approval]
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
 
-	var brann_in_party := game_state.is_in_party("brann")
-	$Panel/Root/Body/Party/PartyActions/RecruitBrann.disabled = brann_in_party
-	$Panel/Root/Body/Party/PartyActions/DismissBrann.disabled = not brann_in_party
+		var btn := Button.new()
+		btn.text = game_state.is_in_active_party(companion_id) ? "Leave" : "Bring"
+		btn.pressed.connect(func(): _toggle_active(companion_id))
+		row.add_child(btn)
 
-func _on_recruit_brann() -> void:
-	game_state.add_to_party("brann")
+		$Panel/Root/Body/Party/PartyList.add_child(row)
+
+	$Panel/Root/Body/Party/PartyActions/RecruitBrann.disabled = game_state.is_recruited("brann")
+
+func _toggle_active(companion_id: String) -> void:
+	if game_state.is_in_active_party(companion_id):
+		game_state.remove_from_active_party(companion_id)
+	else:
+		game_state.add_to_active_party(companion_id)
 	_refresh_party()
 
-func _on_dismiss_brann() -> void:
-	game_state.remove_from_party("brann")
+func _on_recruit_brann() -> void:
+	game_state.recruit("brann")
+	game_state.add_to_active_party("brann")
 	_refresh_party()

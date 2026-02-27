@@ -21,8 +21,9 @@ func _ready() -> void:
 func _build_demo_encounter() -> Array[Dictionary]:
 	var combatants: Array[Dictionary] = []
 
-	for member_id in game_state.party:
-		combatants.append(_build_party_combatant(member_id))
+	combatants.append(_build_party_combatant("player"))
+	for companion_id in game_state.active_party:
+		combatants.append(_build_party_combatant(companion_id))
 
 	combatants.append({
 		"id": "bandit",

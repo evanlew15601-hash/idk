@@ -28,7 +28,8 @@ var current_location_id: String:
 var flags := {}
 var quest_stages := {}
 
-var party: Array[String] = ["player", "sera"]
+var roster: Array[String] = ["sera"]
+var active_party: Array[String] = ["sera"]
 
 var companion_approval := {
 	"sera": 0,
@@ -67,22 +68,39 @@ func add_approval(companion_id: String, delta: int) -> void:
 	companion_approval[companion_id] = int(companion_approval.get(companion_id, 0)) + delta
 	_maybe_save()
 
-func is_in_party(member_id: String) -> bool:
-	return party.has(member_id)
+func is_recruited(companion_id: String) -> bool:
+	return roster.has(companion_id)
 
-func add_to_party(member_id: String) -> void:
-	if party.has(member_id):
+func recruit(companion_id: String) -> void:
+	if roster.has(companion_id):
 		return
-	party.append(member_id)
+	roster.append(companion_id)
 	_maybe_save()
 
-func remove_from_party(member_id: String) -> void:
-	if member_id == "player":
-		return
-	var idx := party.find(member_id)
+func dismiss(companion_id: String) -> void:
+	var idx := roster.find(companion_id)
 	if idx == -1:
 		return
-	party.remove_at(idx)
+	roster.remove_at(idx)
+	remove_from_active_party(companion_id)
+	_maybe_save()
+
+func is_in_active_party(companion_id: String) -> bool:
+	return active_party.has(companion_id)
+
+func add_to_active_party(companion_id: String) -> void:
+	if not roster.has(companion_id):
+		return
+	if active_party.has(companion_id):
+		return
+	active_party.append(companion_id)
+	_maybe_save()
+
+func remove_from_active_party(companion_id: String) -> void:
+	var idx := active_party.find(companion_id)
+	if idx == -1:
+		return
+	active_party.remove_at(idx)
 	_maybe_save()
 
 func get_skill_bonus(skill_id: String) -> int:
@@ -100,7 +118,8 @@ func save_game() -> void:
 		"current_location_id": _current_location_id,
 		"flags": flags,
 		"quest_stages": quest_stages,
-		"party": party,
+		"roster": roster,
+		"active_party": active_party,
 		"companion_approval": companion_approval,
 	}
 
@@ -115,7 +134,8 @@ func reset_game() -> void:
 	_current_location_id = ""
 	flags = {}
 	quest_stages = {}
-	party = ["player", "sera"]
+	roster = ["sera"]
+	active_party = ["sera"]
 	companion_approval = {
 		"sera": 0,
 		"brann": 0,
@@ -146,13 +166,40 @@ func load_game() -> void:
 	if typeof(loaded_quests) == TYPE_DICTIONARY:
 		quest_stages = loaded_quests
 
-	var loaded_party = data.get("party", null)
-	if typeof(loaded_party) == TYPE_ARRAY:
-		party = []
-		for m in loaded_party:
-			party.append(String(m))
-		if not party.has("player"):
-			party.push_front("player")
+	var loaded_roster = data.get("roster", null)
+	if typeof(loaded_roster) == TYPE_ARRAY:
+		roster = []
+		for m in loaded_roster:
+			roster.append(String(m))
+
+	var loaded_active = data.get("active_party", null)
+	if typeof(loaded_active) == TYPE_ARRAY:
+		active_party = []
+		for m in loaded_active:
+			active_party.append(String(m))
+
+	var legacy_party = data.get("party", null)
+	if (typeof(loaded_roster) != TYPE_ARRAY or typeof(loaded_active) != TYPE_ARRAY) and typeof(legacy_party) == TYPE_ARRAY:
+		roster = []
+		active_party = []
+		for m in legacy_party:
+			var id := String(m)
+			if id == "player":
+				continue
+			roster.append(id)
+			active_party.append(id)
+
+	if roster.size() == 0:
+		roster = ["sera"]
+
+	var filtered_active: Array[String] = []
+	for id in active_party:
+		if roster.has(id):
+			filtered_active.append(id)
+	active_party = filtered_active
+
+	if active_party.size() == 0:
+		active_party = roster.duplicate()
 
 	var approvals := companion_approval.duplicate(true)
 	var loaded_approvals = data.get("companion_approval", {})

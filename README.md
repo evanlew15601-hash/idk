@@ -27,7 +27,11 @@ The game autosaves to `user://save.json` (Godot user data folder).
 ## Validation
 
 - Dialogue files are validated on load; errors are printed to the Godot output and shown in the dialogue UI.
-- Dialogue effects support: `quest_stage`, `approval`, `party_add`, `party_remove`, `flag`.
+- Dialogue supports:
+  - effects: `quest_stage`, `approval`, `party_add` (recruit), `party_remove` (dismiss), `flag`
+  - flow: `goto:` on nodes
+  - conditions: `when:` on nodes, and `[if ...]` / `[if_not ...]` on choices
+  - condition predicates: `active_has <companion_id>`, `recruited_has <companion_id>`
 - Region/quest JSON is lightly validated when loaded; errors are printed to the Godot output.
 
 ## Core structure
@@ -37,7 +41,9 @@ The game autosaves to `user://save.json` (Godot user data folder).
 - State/save: `scripts/game_state.gd` (autoload) saves to `user://save.json`
 - Party/companions:
   - `data/companions.json` (definitions, including basic combat stats)
-  - `game_state.party` and `game_state.companion_approval`
+  - `game_state.roster` (recruited companions)
+  - `game_state.active_party` (companions brought on the current outing)
+  - `game_state.companion_approval`
 - Narrative:
   - `scripts/dialogue_text_db.gd` parses `data/dialogue/*.dlg`
   - `scripts/dialogue_validator.gd` validates node targets and start node

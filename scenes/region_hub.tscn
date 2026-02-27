@@ -63,9 +63,6 @@ text = "Party"
 [node name="RecruitBrann" type="Button" parent="Panel/Root/Body/Party/PartyActions"]
 text = "Recruit Brann"
 
-[node name="DismissBrann" type="Button" parent="Panel/Root/Body/Party/PartyActions"]
-text = "Dismiss Brann"
-
 [node name="Footer" type="HBoxContainer" parent="Panel/Root"]
 
 [node name="Combat" type="Button" parent="Panel/Root/Footer"]

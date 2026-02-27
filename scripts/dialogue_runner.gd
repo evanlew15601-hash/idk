@@ -12,6 +12,7 @@ func start(dialogue: Dictionary, state: Node) -> void:
 	_nodes = dialogue.get("nodes", {})
 	_current_node_id = String(dialogue.get("start", ""))
 	_finished = _current_node_id == ""
+	_normalize()
 
 func is_finished() -> bool:
 	return _finished
@@ -29,7 +30,7 @@ func get_line() -> String:
 	return String(get_current_node().get("line", ""))
 
 func get_choices() -> Array:
-	return get_current_node().get("choices", [])
+	return _available_choices()
 
 func can_continue() -> bool:
 	return get_choices().size() == 0 and not _finished
@@ -37,7 +38,7 @@ func can_continue() -> bool:
 func choose(choice_index: int) -> void:
 	if _finished:
 		return
-	var choices := get_choices()
+	var choices := _available_choices()
 	if choice_index < 0 or choice_index >= choices.size():
 		return
 	var choice: Dictionary = choices[choice_index]
@@ -52,6 +53,7 @@ func choose(choice_index: int) -> void:
 		if total < dc:
 			if _nodes.has("failed_check"):
 				_current_node_id = "failed_check"
+				_normalize()
 				return
 			_finished = true
 			return
@@ -59,6 +61,8 @@ func choose(choice_index: int) -> void:
 	_current_node_id = String(choice.get("goto", ""))
 	if _current_node_id == "":
 		_finished = true
+		return
+	_normalize()
 
 func continue_dialogue() -> void:
 	if _finished:
@@ -72,9 +76,56 @@ func continue_dialogue() -> void:
 	var goto := String(node.get("goto", ""))
 	if goto != "":
 		_current_node_id = goto
+		_normalize()
 		return
 
 	_finished = true
+
+func _normalize() -> void:
+	var guard := 64
+	while guard > 0 and not _finished:
+		guard -= 1
+		var node := get_current_node()
+		var cond = node.get("when", null)
+		if cond == null:
+			return
+		if _eval_condition(cond):
+			return
+		var goto := String(node.get("goto", ""))
+		if goto == "":
+			_finished = true
+			return
+		_current_node_id = goto
+
+func _available_choices() -> Array:
+	var choices := get_current_node().get("choices", [])
+	var result: Array = []
+	for c in choices:
+		if typeof(c) != TYPE_DICTIONARY:
+			continue
+		var cd: Dictionary = c
+		var cond = cd.get("when", null)
+		if cond != null and not _eval_condition(cond):
+			continue
+		result.append(cd)
+	return result
+
+func _eval_condition(cond) -> bool:
+	if typeof(cond) != TYPE_DICTIONARY:
+		return true
+	var cd: Dictionary = cond
+	var negate := bool(cd.get("not", false))
+	var t := String(cd.get("type", ""))
+	var member := String(cd.get("member", ""))
+	var ok := true
+	match t:
+		"active_has":
+			ok = _state.is_in_active_party(member)
+		"recruited_has":
+			ok = _state.is_recruited(member)
+		_:
+			ok = true
+	return negate ? (not ok) : ok
 
 func _apply_effects(effects: Array) -> void:
 	for e in effects:
@@ -85,8 +136,8 @@ func _apply_effects(effects: Array) -> void:
 			"approval":
 				_state.add_approval(String(e.get("companion", "")), int(e.get("delta", 0)))
 			"party_add":
-				_state.add_to_party(String(e.get("member", "")))
+				_state.recruit(String(e.get("member", "")))
 			"party_remove":
-				_state.remove_from_party(String(e.get("member", "")))
+				_state.dismiss(String(e.get("member", "")))
 			"flag":
 				_state.set_flag(String(e.get("flag", "")), e.get("value", true))

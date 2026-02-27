@@ -55,6 +55,14 @@ static func parse(text: String) -> Dictionary:
 			current["line"] = line.substr(5).strip_edges()
 			continue
 
+		if line.begins_with("goto:"):
+			current["goto"] = line.substr(5).strip_edges()
+			continue
+
+		if line.begins_with("when:"):
+			current["when"] = _parse_condition(line.substr(5).strip_edges())
+			continue
+
 		if line.begins_with("*"):
 			var rest := line.substr(1).strip_edges()
 			var parts := rest.split("->", false, 2)
@@ -65,6 +73,7 @@ static func parse(text: String) -> Dictionary:
 
 			var target := rhs
 			var check := null
+			var condition := null
 
 			var bstart := rhs.find("[")
 			if bstart != -1:
@@ -78,6 +87,13 @@ static func parse(text: String) -> Dictionary:
 							"skill": tokens[1],
 							"dc": int(tokens[2]),
 						}
+					elif tokens.size() >= 2 and tokens[0] == "if":
+						condition = _parse_condition(tokens.slice(1, tokens.size()).join(" "))
+					elif tokens.size() >= 2 and tokens[0] == "if_not":
+						var c := _parse_condition(tokens.slice(1, tokens.size()).join(" "))
+						if c != null:
+							c["not"] = true
+						condition = c
 
 			var choice := {
 				"text": choice_text,
@@ -85,6 +101,8 @@ static func parse(text: String) -> Dictionary:
 			}
 			if check != null:
 				choice["check"] = check
+			if condition != null:
+				choice["when"] = condition
 
 			current["choices"].append(choice)
 			continue
@@ -146,3 +164,27 @@ static func parse(text: String) -> Dictionary:
 		"nodes": nodes,
 		"start": start,
 	}
+
+static func _parse_condition(expr: String):
+	var e := expr.strip_edges()
+	if e == "":
+		return null
+
+	var negate := false
+	if e.begins_with("not "):
+		negate = true
+		e = e.substr(4).strip_edges()
+
+	var tokens := e.split(" ", false)
+	if tokens.size() < 2:
+		return null
+
+	var t := String(tokens[0])
+	var member := String(tokens[1])
+	match t:
+		"active_has":
+			return {"type": "active_has", "member": member, "not": negate}
+		"recruited_has":
+			return {"type": "recruited_has", "member": member, "not": negate}
+
+	return null
