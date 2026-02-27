@@ -27,5 +27,5 @@ The game autosaves to `user://save.json` (Godot user data folder).
 ## Next steps
 
 - Write dialogue in `data/dialogue/*.dlg` (plain text) and keep IDs stable.
-- Move regions/quests/locations into data files (JSON) and add save/load.
+- Edit regions/locations in `data/regions.json` and quest names in `data/quests.json`.
 - Expand combat to an action economy, abilities, targeting, statuses, and AI.

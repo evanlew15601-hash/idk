@@ -3,6 +3,8 @@ extends Node
 const SAVE_PATH := "user://save.json"
 const SAVE_VERSION := 1
 
+var _autosave_enabled := true
+
 var _current_region_id: String = ""
 var current_region_id: String:
 	get:
@@ -11,7 +13,7 @@ var current_region_id: String:
 		if _current_region_id == value:
 			return
 		_current_region_id = value
-		save_game()
+		_maybe_save()
 
 var _current_location_id: String = ""
 var current_location_id: String:
@@ -21,7 +23,7 @@ var current_location_id: String:
 		if _current_location_id == value:
 			return
 		_current_location_id = value
-		save_game()
+		_maybe_save()
 
 var flags := {}
 var quest_stages := {}
@@ -43,7 +45,7 @@ func set_flag(flag_id: String, value) -> void:
 	if flags.get(flag_id, null) == value:
 		return
 	flags[flag_id] = value
-	save_game()
+	_maybe_save()
 
 func get_quest_stage(quest_id: String) -> int:
 	return int(quest_stages.get(quest_id, 0))
@@ -52,14 +54,19 @@ func set_quest_stage(quest_id: String, stage: int) -> void:
 	if int(quest_stages.get(quest_id, 0)) == stage:
 		return
 	quest_stages[quest_id] = stage
-	save_game()
+	_maybe_save()
 
 func add_approval(companion_id: String, delta: int) -> void:
 	companion_approval[companion_id] = int(companion_approval.get(companion_id, 0)) + delta
-	save_game()
+	_maybe_save()
 
 func get_skill_bonus(skill_id: String) -> int:
 	return int(skills.get(skill_id, 0))
+
+func _maybe_save() -> void:
+	if not _autosave_enabled:
+		return
+	save_game()
 
 func save_game() -> void:
 	var data := {
@@ -75,6 +82,21 @@ func save_game() -> void:
 	if f == null:
 		return
 	f.store_string(JSON.stringify(data, "\t"))
+
+func reset_game() -> void:
+	_autosave_enabled = false
+	_current_region_id = ""
+	_current_location_id = ""
+	flags = {}
+	quest_stages = {}
+	companion_approval = {
+		"sera": 0,
+	}
+	_autosave_enabled = true
+
+	var dir := DirAccess.open("user://")
+	if dir != null and dir.file_exists("save.json"):
+		dir.remove("save.json")
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):

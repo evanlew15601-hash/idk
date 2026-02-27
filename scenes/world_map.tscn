@@ -19,21 +19,21 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -250
-offset_top = -140
-offset_right = 250
-offset_bottom = 140
+offset_left = -300
+offset_top = -180
+offset_right = 300
+offset_bottom = 180
 
 [node name="Title" type="Label" parent="Panel/VBox"]
 text = "World Map"
 horizontal_alignment = 1
 
-[node name="NorthButton" type="Button" parent="Panel/VBox"]
-text = "Go to The North Marches"
+[node name="RegionsList" type="VBoxContainer" parent="Panel/VBox"]
+size_flags_horizontal = 3
 
-[node name="CoastButton" type="Button" parent="Panel/VBox"]
-text = "Go to Salt Coast"
+[node name="NewGame" type="Button" parent="Panel/VBox"]
+text = "New Game (reset save)"
 
 [node name="Hint" type="Label" parent="Panel/VBox"]
-text = "This is a UI-first world map. Regions lead to a region hub with towns/quests."
+text = "Regions are loaded from JSON. New Game clears save data."
 autowrap_mode = 3

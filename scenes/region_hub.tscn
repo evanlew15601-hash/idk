@@ -1,7 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/region_hub.gd" id="1"]
-[ext_resource type="Script" path="res://data/game_data.gd" id="2"]
 
 [node name="RegionHub" type="Control"]
 anchors_preset = 15

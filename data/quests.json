@@ -1,0 +1,6 @@
+{
+  "quests": [
+    {"id": "missing_cart", "name": "The Missing Cart"},
+    {"id": "sea_glass", "name": "Sea Glass"}
+  ]
+}
