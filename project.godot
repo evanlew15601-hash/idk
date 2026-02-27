@@ -17,7 +17,9 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+ToastParty="*res://addons/toastparty/toast-autoload.gd"
 game_state="*res://scripts/game_state.gd"
+quest_feedback="*res://scripts/quest_feedback.gd"
 
 [display]
 

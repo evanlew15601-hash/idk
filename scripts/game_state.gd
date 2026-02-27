@@ -1,5 +1,8 @@
 extends Node
 
+signal quest_stage_changed(quest_id: String, old_stage: int, new_stage: int)
+signal companion_recruited(companion_id: String)
+
 const SAVE_PATH := "user://save.json"
 const SAVE_VERSION := 1
 
@@ -66,9 +69,11 @@ func get_quest_stage(quest_id: String) -> int:
 	return int(quest_stages.get(quest_id, 0))
 
 func set_quest_stage(quest_id: String, stage: int) -> void:
-	if int(quest_stages.get(quest_id, 0)) == stage:
+	var old_stage := int(quest_stages.get(quest_id, 0))
+	if old_stage == stage:
 		return
 	quest_stages[quest_id] = stage
+	quest_stage_changed.emit(quest_id, old_stage, stage)
 	_maybe_save()
 
 func get_approval(companion_id: String) -> int:
@@ -85,6 +90,7 @@ func recruit(companion_id: String) -> void:
 	if roster.has(companion_id):
 		return
 	roster.append(companion_id)
+	companion_recruited.emit(companion_id)
 	_maybe_save()
 
 func dismiss(companion_id: String) -> void:
