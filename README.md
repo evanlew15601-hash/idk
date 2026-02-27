@@ -24,12 +24,19 @@ To play on Chromebook, export to Web (HTML5) and run the exported build in Chrom
 
 The game autosaves to `user://save.json` (Godot user data folder).
 
+## Validation
+
+- Dialogue files are validated on load; errors are printed to the Godot output and shown in the dialogue UI.
+- Region/quest JSON is lightly validated when loaded; errors are printed to the Godot output.
+
 ## Core structure
 
 - Data: `scripts/game_data.gd` loads `data/*.json`
+- Rules: `scripts/world_rules.gd` (quest/location availability)
 - State/save: `scripts/game_state.gd` (autoload) saves to `user://save.json`
 - Narrative:
   - `scripts/dialogue_text_db.gd` parses `data/dialogue/*.dlg`
+  - `scripts/dialogue_validator.gd` validates node targets and start node
   - `scripts/dialogue_runner.gd` runs dialogue logic (UI-agnostic)
 - Combat:
   - `scripts/combat_engine.gd` runs turn logic (UI-agnostic)

@@ -29,13 +29,20 @@ static func _ensure_loaded() -> void:
 	_load_regions()
 
 static func _load_regions() -> void:
-	var text := FileAccess.get_file_as_string("res://data/regions.json")
+	var path := "res://data/regions.json"
+	if not FileAccess.file_exists(path):
+		push_error("Missing %s" % path)
+		return
+
+	var text := FileAccess.get_file_as_string(path)
 	var parsed = JSON.parse_string(text)
 	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("Invalid JSON in %s" % path)
 		return
 	var data: Dictionary = parsed
 	var list = data.get("regions", [])
 	if typeof(list) != TYPE_ARRAY:
+		push_error("%s: expected { regions: [] }" % path)
 		return
 
 	_regions = []
@@ -43,28 +50,45 @@ static func _load_regions() -> void:
 
 	for r in list:
 		if typeof(r) != TYPE_DICTIONARY:
+			push_error("%s: region entry is not an object" % path)
 			continue
 		var id := String(r.get("id", ""))
 		if id == "":
+			push_error("%s: region missing id" % path)
+			continue
+		if _regions_by_id.has(id):
+			push_error("%s: duplicate region id '%s'" % [path, id])
 			continue
 		_regions.append(r)
 		_regions_by_id[id] = r
 
 static func _load_quests() -> void:
-	var text := FileAccess.get_file_as_string("res://data/quests.json")
+	var path := "res://data/quests.json"
+	if not FileAccess.file_exists(path):
+		push_error("Missing %s" % path)
+		return
+
+	var text := FileAccess.get_file_as_string(path)
 	var parsed = JSON.parse_string(text)
 	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("Invalid JSON in %s" % path)
 		return
 	var data: Dictionary = parsed
 	var list = data.get("quests", [])
 	if typeof(list) != TYPE_ARRAY:
+		push_error("%s: expected { quests: [] }" % path)
 		return
 
 	_quests_by_id = {}
 	for q in list:
 		if typeof(q) != TYPE_DICTIONARY:
+			push_error("%s: quest entry is not an object" % path)
 			continue
 		var id := String(q.get("id", ""))
 		if id == "":
+			push_error("%s: quest missing id" % path)
+			continue
+		if _quests_by_id.has(id):
+			push_error("%s: duplicate quest id '%s'" % [path, id])
 			continue
 		_quests_by_id[id] = q

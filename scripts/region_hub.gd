@@ -5,6 +5,7 @@ signal enter_location(location_id: String)
 signal start_combat
 
 var GameData := preload("res://scripts/game_data.gd")
+var WorldRules := preload("res://scripts/world_rules.gd")
 
 func _ready() -> void:
 	$Panel/Root/Header/Back.pressed.connect(func(): back_to_world_map.emit())
@@ -17,7 +18,7 @@ func _refresh() -> void:
 
 	for child in $Panel/Root/Body/Locations/LocationsList.get_children():
 		child.queue_free()
-	for loc in region.get("locations", []):
+	for loc in WorldRules.available_locations(region, game_state):
 		var b := Button.new()
 		b.text = String(loc.get("name", loc.get("id", "Location")))
 		b.pressed.connect(func(): enter_location.emit(String(loc.get("id", ""))))
@@ -25,12 +26,9 @@ func _refresh() -> void:
 
 	for child in $Panel/Root/Body/Quests/QuestsList.get_children():
 		child.queue_free()
-	for q in region.get("quests", []):
+	for q in WorldRules.available_quests(region, game_state):
 		var quest_id := String(q.get("id", ""))
-		var min_stage := int(q.get("min_stage", 0))
 		var stage := game_state.get_quest_stage(quest_id)
-		if stage < min_stage:
-			continue
 		var label := Label.new()
 		label.text = "%s (stage %d)" % [GameData.get_quest_name(quest_id), stage]
 		$Panel/Root/Body/Quests/QuestsList.add_child(label)

@@ -6,6 +6,7 @@ var DialogueTextDB := preload("res://scripts/dialogue_text_db.gd")
 var DialogueRunner := preload("res://scripts/dialogue_runner.gd")
 
 var _runner: DialogueRunner
+var _errors: Array[String] = []
 
 func _ready() -> void:
 	randomize()
@@ -17,9 +18,28 @@ func start(dialogue_id: String) -> void:
 		finished.emit()
 		return
 
+	_errors = []
+	var dialogue := DialogueTextDB.load(dialogue_id)
+	var maybe_errors = dialogue.get("__errors", [])
+	if typeof(maybe_errors) == TYPE_ARRAY and maybe_errors.size() > 0:
+		_errors = []
+		for e in maybe_errors:
+			_errors.append(String(e))
+		_runner = null
+		_render_error()
+		return
+
 	_runner = DialogueRunner.new()
-	_runner.start(DialogueTextDB.load(dialogue_id), game_state)
+	_runner.start(dialogue, game_state)
 	_render()
+
+func _render_error() -> void:
+	$Panel/VBox/Speaker.text = "Dialogue Validation"
+	$Panel/VBox/Line.text = "\n".join(_errors)
+
+	for child in $Panel/VBox/Choices.get_children():
+		child.queue_free()
+	$Panel/VBox/Continue.visible = true
 
 func _render() -> void:
 	if _runner == null or _runner.is_finished():

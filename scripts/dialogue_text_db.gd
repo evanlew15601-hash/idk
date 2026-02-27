@@ -1,9 +1,17 @@
 extends Node
 
+const DialogueValidator = preload("res://scripts/dialogue_validator.gd")
+
 static func load(dialogue_id: String) -> Dictionary:
 	var path := "res://data/dialogue/%s.dlg" % dialogue_id
 	var text := FileAccess.get_file_as_string(path)
-	return parse(text)
+	var dialogue := parse(text)
+	var errors := DialogueValidator.validate(dialogue)
+	if errors.size() > 0:
+		dialogue["__errors"] = errors
+		for e in errors:
+			push_error("%s: %s" % [path, e])
+	return dialogue
 
 static func parse(text: String) -> Dictionary:
 	var nodes := {}
