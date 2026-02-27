@@ -15,7 +15,6 @@ var _pending_required_to_add: Array[String] = []
 func _ready() -> void:
 	$Panel/Root/Header/Back.pressed.connect(func(): back_to_world_map.emit())
 	$Panel/Root/Footer/Combat.pressed.connect(_on_combat_pressed)
-	$Panel/Root/Body/Party/PartyActions/RecruitBrann.pressed.connect(_on_recruit_brann)
 	$RequireBringDialog.confirmed.connect(_on_require_confirmed)
 	$RequireBringDialog.canceled.connect(_on_require_canceled)
 	_refresh()
@@ -99,8 +98,6 @@ func _refresh_party() -> void:
 		row.add_child(btn)
 
 		$Panel/Root/Body/Party/PartyList.add_child(row)
-
-	$Panel/Root/Body/Party/PartyActions/RecruitBrann.disabled = game_state.is_recruited("brann")
 
 func _toggle_active(companion_id: String) -> void:
 	if game_state.is_in_active_party(companion_id):
@@ -241,7 +238,4 @@ func _try_start_quest(quest_id: String, q: Dictionary) -> void:
 
 	start_quest.emit(quest_id)
 
-func _on_recruit_brann() -> void:
-	game_state.recruit("brann")
-	game_state.add_to_active_party("brann")
-	_refresh_party()
+

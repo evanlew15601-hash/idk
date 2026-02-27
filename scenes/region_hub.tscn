@@ -64,11 +64,6 @@ text = "Party"
 
 [node name="PartyList" type="VBoxContainer" parent="Panel/Root/Body/Party"]
 
-[node name="PartyActions" type="HBoxContainer" parent="Panel/Root/Body/Party"]
-
-[node name="RecruitBrann" type="Button" parent="Panel/Root/Body/Party/PartyActions"]
-text = "Recruit Brann"
-
 [node name="Footer" type="HBoxContainer" parent="Panel/Root"]
 
 [node name="Combat" type="Button" parent="Panel/Root/Footer"]
