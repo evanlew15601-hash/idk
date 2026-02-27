@@ -1,0 +1,87 @@
+:: start
+goto: complete
+
+:: complete
+when: quest_stage_at_least missing_cart 999
+speaker: Narrator
+line: Cold ash. Broken harness. Nothing worth fighting over anymore.
+end
+
+goto: missing_cart
+
+:: missing_cart
+when: quest_stage_is missing_cart 3
+speaker: Narrator
+line: A ring of cold ash. Broken harness. Stolen goods piled under canvas—enough to feed a village or start a war.
+* Attack. -> attack
+* Demand answers. -> talk
+* Let Brann handle it. -> brann_handle [if active_has brann]
+
+goto: ambient
+
+:: ambient
+speaker: Narrator
+line: The camp is quiet. Whoever stayed here left in a hurry.
+end
+
+:: attack
+speaker: Narrator
+line: Steel answers before words can.
++ flag missing_cart_outcome killed
++ approval sera 2
++ approval brann -1
++ quest_stage missing_cart 1001
+goto: aftermath_attack
+
+:: aftermath_attack
+speaker: Sera
+line: Clean. Quick. Ugly. Let's go.
+end
+
+:: talk
+speaker: Bandit
+line: We didn't kill anyone. Just took food. Winter takes the rest.
+goto: talk_choices
+
+:: talk_choices
+speaker: Sera
+line: And you thought you'd steal your way to spring.
+* Make them surrender to Grayford (Persuasion DC 14). -> surrender [check persuasion 14]
+* Let them run. -> spare
+* Enough. -> attack
+
+:: surrender
+speaker: Narrator
+line: They drop their weapons. Not relief—exhaustion.
++ flag missing_cart_outcome surrendered
++ approval sera 1
++ approval brann 1
++ quest_stage missing_cart 1002
+goto: aftermath_surrender
+
+:: aftermath_surrender
+speaker: Brann
+line: That's a story Grayford can live with. Barely.
+end
+
+:: spare
+speaker: Sera
+line: You're letting thieves walk.
++ flag missing_cart_outcome spared
++ approval sera -2
++ approval brann 2
++ quest_stage missing_cart 1003
+end
+
+:: brann_handle
+speaker: Brann
+line: Leave the cart. Walk away. Now.
++ flag missing_cart_outcome intimidated
++ approval brann 2
++ quest_stage missing_cart 1004
+end
+
+:: failed_check
+speaker: Bandit
+line: No. We run. You chase, we bleed. Everyone loses.
+goto: talk_choices

@@ -6,7 +6,6 @@ var _state: Node
 var _nodes: Dictionary = {}
 var _current_node_id: String = ""
 var _finished := false
-
 var _last_roll_info: Dictionary = {}
 
 func start(dialogue: Dictionary, state: Node) -> void:
@@ -42,6 +41,8 @@ func can_continue() -> bool:
 	return get_choices().size() == 0 and not _finished
 
 func choose(choice_index: int) -> void:
+	if _finished:
+		return
 	var choices := _available_choices()
 	if choice_index < 0 or choice_index >= choices.size():
 		return
@@ -67,7 +68,11 @@ func choose(choice_index: int) -> void:
 			"success": success,
 		}
 		if not success:
-			goto_id = "failed_check"
+			if _nodes.has("failed_check"):
+				goto_id = "failed_check"
+			else:
+				_finished = true
+				return
 
 	_current_node_id = goto_id
 	if _current_node_id == "":
@@ -98,16 +103,36 @@ func _normalize() -> void:
 	while guard > 0 and not _finished:
 		guard -= 1
 		var node := get_current_node()
+
 		var cond = node.get("when", null)
-		if cond == null:
-			return
-		if _eval_condition(cond):
-			return
-		var goto := String(node.get("goto", ""))
-		if goto == "":
-			_finished = true
-			return
-		_current_node_id = goto
+		if cond != null and not _eval_condition(cond):
+			var goto := String(node.get("goto", ""))
+			if goto == "":
+				_finished = true
+				return
+			_current_node_id = goto
+			continue
+
+		if _is_router_node(node):
+			_current_node_id = String(node.get("goto", ""))
+			continue
+
+		return
+
+func _is_router_node(node: Dictionary) -> bool:
+	if String(node.get("speaker", "")) != "":
+		return false
+	if String(node.get("line", "")) != "":
+		return false
+	if bool(node.get("end", false)):
+		return false
+	var choices = node.get("choices", [])
+	if typeof(choices) == TYPE_ARRAY and choices.size() > 0:
+		return false
+	var effects = node.get("effects", [])
+	if typeof(effects) == TYPE_ARRAY and effects.size() > 0:
+		return false
+	return String(node.get("goto", "")) != ""
 
 func _available_choices() -> Array:
 	var choices := get_current_node().get("choices", [])

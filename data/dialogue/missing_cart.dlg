@@ -1,22 +1,73 @@
 :: start
-goto: complete
+goto: complete_killed
 
-:: complete
+:: complete_killed
+when: quest_stage_is missing_cart 1001
+speaker: Sera
+line: You did what needed doing. Just don't pretend it was clean.
+end
+
+goto: complete_surrendered
+
+:: complete_surrendered
+when: quest_stage_is missing_cart 1002
+speaker: Sera
+line: Surrender. Chains. Grayford gets to call it "justice".
+end
+
+goto: complete_spared
+
+:: complete_spared
+when: quest_stage_is missing_cart 1003
+speaker: Sera
+line: You let them run. If Grayford bleeds again, it's on your hands.
+end
+
+goto: complete_intimidated
+
+:: complete_intimidated
+when: quest_stage_is missing_cart 1004
+speaker: Sera
+line: Fear did the work. That's rare. Don't get used to it.
+end
+
+goto: complete_generic
+
+:: complete_generic
 when: quest_stage_at_least missing_cart 999
 speaker: Sera
-line: If it stays quiet, we did our job.
-goto: in_progress
+line: It's done. Don't expect a parade.
 end
 
-:: in_progress
-when: quest_stage_at_least missing_cart 1
+goto: stage3
+
+:: stage3
+when: quest_stage_is missing_cart 3
 speaker: Sera
-line: Old Ruins. Find the mark, then we decide who gets to breathe.
-goto: accept
+line: We have a camp. If they're stealing carts, they're either desperate or stupid.
 end
+
+goto: stage2
+
+:: stage2
+when: quest_stage_is missing_cart 2
+speaker: Sera
+line: Back to Grayford. Someone there knows where the carts go when they vanish.
+end
+
+goto: stage1
+
+:: stage1
+when: quest_stage_is missing_cart 1
+speaker: Sera
+line: Old Ruins. Find the tracks. Then we decide what kind of justice this is.
+end
+
+goto: accept
 
 :: accept
 speaker: Sera
-line: Missing carts, missing people. If you want to poke at it, do it properly.
+line: Missing carts, missing people. Grayford pretends it isn't bleeding.
 + quest_stage missing_cart 1
++ approval sera 1
 end

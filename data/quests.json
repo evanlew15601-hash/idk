@@ -10,9 +10,19 @@
           "objective": "Travel to the Old Ruins and look for signs of the missing cart.",
           "target_location": "old_ruins"
         },
+        "2": {
+          "title": "Back to Grayford",
+          "objective": "Return to Grayford and squeeze someone for a lead on who is taking carts.",
+          "target_location": "grayford"
+        },
+        "3": {
+          "title": "Find the camp",
+          "objective": "Go to the Abandoned Camp and confront whoever is behind the missing carts.",
+          "target_location": "abandoned_camp"
+        },
         "999": {
-          "title": "The trail goes cold",
-          "objective": "You found evidence at the Old Ruins. For now, the road is quiet."
+          "title": "Settled one way or another",
+          "objective": "The missing cart problem has been dealt with. Grayford will remember the way you chose to solve it."
         }
       }
     },

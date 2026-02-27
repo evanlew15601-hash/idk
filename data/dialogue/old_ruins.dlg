@@ -1,13 +1,13 @@
 :: start
 speaker: Narrator
 line: The stones here remember things people try to forget.
-goto: missing_cart_complete
+goto: missing_cart_clue
 
-:: missing_cart_complete
+:: missing_cart_clue
 when: quest_stage_is missing_cart 1
-speaker: Narrator
-line: Among the broken stone you find wheel ruts and spilled grain—fresh enough to track. Whatever took the cart wanted speed, not silence.
-+ quest_stage missing_cart 999
+speaker: Sera
+line: Wheel ruts. Spilled grain. Someone dragged the cart off-road toward Grayford... good. Now we make someone talk.
++ quest_stage missing_cart 2
 end
 
 goto: sera

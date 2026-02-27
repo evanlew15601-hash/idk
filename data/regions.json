@@ -5,10 +5,11 @@
       "name": "The North Marches",
       "locations": [
         {"id": "grayford", "name": "Grayford"},
-        {"id": "old_ruins", "name": "Old Ruins", "required_companions": ["sera"]}
+        {"id": "old_ruins", "name": "Old Ruins", "required_companions": ["sera"]},
+        {"id": "abandoned_camp", "name": "Abandoned Camp", "quest_id": "missing_cart", "min_stage": 3, "required_companions": ["sera"]}
       ],
       "quests": [
-        {"id": "missing_cart", "min_stage": 0}
+        {"id": "missing_cart", "min_stage": 0, "required_companions": ["sera"]}
       ]
     },
     {

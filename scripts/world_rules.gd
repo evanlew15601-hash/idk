@@ -3,7 +3,18 @@ extends Node
 const QUEST_COMPLETE_STAGE := 999
 
 static func available_locations(region: Dictionary, state: Node) -> Array:
-	return region.get("locations", [])
+	var result := []
+	for loc in region.get("locations", []):
+		if typeof(loc) != TYPE_DICTIONARY:
+			continue
+		var ld: Dictionary = loc
+		var quest_id := String(ld.get("quest_id", ""))
+		if quest_id != "":
+			var min_stage := int(ld.get("min_stage", 0))
+			if state.get_quest_stage(quest_id) < min_stage:
+				continue
+		result.append(ld)
+	return result
 
 static func available_quests(region: Dictionary, state: Node) -> Array:
 	var result := []
@@ -14,6 +25,8 @@ static func available_quests(region: Dictionary, state: Node) -> Array:
 		var min_stage := int(q.get("min_stage", 0))
 		var stage := state.get_quest_stage(quest_id)
 		if stage < min_stage:
+			continue
+		if stage >= QUEST_COMPLETE_STAGE:
 			continue
 		result.append(q)
 	return result

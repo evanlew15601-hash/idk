@@ -19,13 +19,19 @@ goto: start_choices
 :: start_choices
 speaker: Sera
 line: Ask. Or don't. But decide fast.
-* Ask about the missing cart (Persuasion DC 12) -> cart [check persuasion 12]
+* Ask about the missing cart. -> cart
 * Ask who Brann is. -> recruit_brann [if_not recruited_has brann]
 * Keep it brief. -> brief
 
 :: cart
 speaker: Sera
 line: Fine. People vanish on the road. Merchants complain. Guards shrug.
+* Push for details (Persuasion DC 12). -> cart_accept [check persuasion 12]
+* Drop it. -> brief
+
+:: cart_accept
+speaker: Sera
+line: There. Happy? If you want to stop it, start at the Old Ruins.
 + quest_stage missing_cart 1
 + approval sera 1
 end

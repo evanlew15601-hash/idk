@@ -12,15 +12,119 @@ goto: start_choices
 :: start_choices
 speaker: Sera
 line: Ask. Or don't. But decide fast.
-* Ask about the missing cart (Persuasion DC 12) -> cart [check persuasion 12]
+* Ask about the missing cart. -> cart_complete_killed
 * Ask who Brann is. -> recruit_brann [if_not recruited_has brann]
 * Keep it brief. -> brief
 
-:: cart
+:: cart_complete_killed
+when: quest_stage_is missing_cart 1001
+speaker: Sera
+line: That's one way to solve it. Grayford won't ask how, not if the road stays open.
+end
+
+goto: cart_complete_surrendered
+
+:: cart_complete_surrendered
+when: quest_stage_is missing_cart 1002
+speaker: Sera
+line: You made them surrender. Maybe Grayford deserves mercy. Maybe it doesn't.
+end
+
+goto: cart_complete_spared
+
+:: cart_complete_spared
+when: quest_stage_is missing_cart 1003
+speaker: Sera
+line: You let thieves walk. Just remember whose carts vanish next.
+end
+
+goto: cart_complete_intimidated
+
+:: cart_complete_intimidated
+when: quest_stage_is missing_cart 1004
+speaker: Sera
+line: No blood. No witnesses. Just fear doing what steel usually does.
+end
+
+goto: cart_complete_generic
+
+:: cart_complete_generic
+when: quest_stage_at_least missing_cart 999
+speaker: Sera
+line: Grayford's roads are quiet. For now.
+end
+
+goto: cart_stage3
+
+:: cart_stage3
+when: quest_stage_is missing_cart 3
+speaker: Sera
+line: We know where they are. Stop stalling.
+end
+
+goto: cart_stage2
+
+:: cart_stage2
+when: quest_stage_is missing_cart 2
+speaker: Sera
+line: Someone's lying. Choose your approach.
+* Lean on the dockmaster. -> dockmaster
+* Pay for a name. -> bribe
+* Let Brann scare them. -> brann_intimidate [if active_has brann]
+* Walk away. -> walk_away
+
+goto: cart_stage1
+
+:: cart_stage1
+when: quest_stage_is missing_cart 1
+speaker: Sera
+line: Old Ruins. Find the tracks.
+end
+
+goto: cart_start
+
+:: cart_start
 speaker: Sera
 line: Fine. People vanish on the road. Merchants complain. Guards shrug.
+* Push for details (Persuasion DC 12). -> cart_accept [check persuasion 12]
+* Drop it. -> brief
+
+:: cart_accept
+speaker: Sera
+line: There. Happy? If you want to stop it, start at the Old Ruins.
 + quest_stage missing_cart 1
 + approval sera 1
+end
+
+:: dockmaster
+speaker: Narrator
+line: A little pressure and a lot of fear gets you a name: an old camp, north of the ruins.
++ quest_stage missing_cart 3
++ approval sera 1
++ flag missing_cart_lead dockmaster
+end
+
+:: bribe
+speaker: Narrator
+line: Coins buy you a whisper: the camp is real, and it's close.
++ quest_stage missing_cart 3
++ approval sera -1
++ approval brann 1
++ flag missing_cart_lead bribe
+end
+
+:: brann_intimidate
+speaker: Brann
+line: Tell us where the carts go.
++ quest_stage missing_cart 3
++ approval brann 1
++ approval sera 1
++ flag missing_cart_lead intimidation
+end
+
+:: walk_away
+speaker: Sera
+line: Then we stay blind. Your call.
 end
 
 :: recruit_brann
