@@ -1,6 +1,11 @@
 :: start
+goto: missing_cart_complete
+
+:: missing_cart_complete
+when: quest_stage_is missing_cart 1
 speaker: Narrator
-line: The stones here remember things people try to forget.
+line: Something's been dragged through the dust. Fresh, and angry.
++ quest_stage missing_cart 999
 goto: sera
 
 :: sera

@@ -123,6 +123,10 @@ func _eval_condition(cond) -> bool:
 			ok = _state.is_in_active_party(member)
 		"recruited_has":
 			ok = _state.is_recruited(member)
+		"quest_stage_is":
+			ok = _state.get_quest_stage(String(cd.get("quest", ""))) == int(cd.get("stage", 0))
+		"quest_stage_at_least":
+			ok = _state.get_quest_stage(String(cd.get("quest", ""))) >= int(cd.get("stage", 0))
 		_:
 			ok = true
 	return negate ? (not ok) : ok

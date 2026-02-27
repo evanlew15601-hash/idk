@@ -1,16 +1,22 @@
 :: start
-speaker: Narrator
-line: Breakwater's docks glitter with colored shards.
-goto: brann_only
+goto: complete
 
-:: brann_only
-when: active_has brann
-speaker: Brann
-line: Sea-glass hunters are superstitious. They only talk when they trust who's listening.
-goto: main
-
-:: main
+:: complete
+when: quest_stage_at_least sea_glass 999
 speaker: Narrator
-line: If you're doing this, do it before the tide turns.
-+ quest_stage sea_glass 999
+line: The tide keeps its secrets. You already took what you came for.
+goto: in_progress
+end
+
+:: in_progress
+when: quest_stage_at_least sea_glass 1
+speaker: Narrator
+line: Breakwater, before the tide turns.
+goto: accept
+end
+
+:: accept
+speaker: Narrator
+line: Sea-glass sells well if you can get it without losing fingers.
++ quest_stage sea_glass 1
 end

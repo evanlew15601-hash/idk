@@ -1,4 +1,14 @@
 :: start
+goto: sea_glass_complete
+
+:: sea_glass_complete
+when: quest_stage_is sea_glass 1
+speaker: Narrator
+line: Breakwater's docks glitter with colored shards.
++ quest_stage sea_glass 999
+goto: intro
+
+:: intro
 speaker: Narrator
 line: Breakwater's docks creak under salt and rope. Seabirds argue over scraps.
 goto: choices

@@ -180,11 +180,18 @@ static func _parse_condition(expr: String):
 		return null
 
 	var t := String(tokens[0])
-	var member := String(tokens[1])
 	match t:
 		"active_has":
-			return {"type": "active_has", "member": member, "not": negate}
+			return {"type": "active_has", "member": String(tokens[1]), "not": negate}
 		"recruited_has":
-			return {"type": "recruited_has", "member": member, "not": negate}
+			return {"type": "recruited_has", "member": String(tokens[1]), "not": negate}
+		"quest_stage_is":
+			if tokens.size() < 3:
+				return null
+			return {"type": "quest_stage_is", "quest": String(tokens[1]), "stage": int(tokens[2]), "not": negate}
+		"quest_stage_at_least":
+			if tokens.size() < 3:
+				return null
+			return {"type": "quest_stage_at_least", "quest": String(tokens[1]), "stage": int(tokens[2]), "not": negate}
 
 	return null

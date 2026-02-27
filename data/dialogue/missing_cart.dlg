@@ -1,5 +1,22 @@
 :: start
+goto: complete
+
+:: complete
+when: quest_stage_at_least missing_cart 999
+speaker: Sera
+line: If it stays quiet, we did our job.
+goto: in_progress
+end
+
+:: in_progress
+when: quest_stage_at_least missing_cart 1
+speaker: Sera
+line: Old Ruins. Find the mark, then we decide who gets to breathe.
+goto: accept
+end
+
+:: accept
 speaker: Sera
 line: Missing carts, missing people. If you want to poke at it, do it properly.
-+ quest_stage missing_cart 999
++ quest_stage missing_cart 1
 end

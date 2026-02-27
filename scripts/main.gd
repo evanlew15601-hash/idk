@@ -42,7 +42,6 @@ func _on_back_to_world_map() -> void:
 	_show_world_map()
 
 func _on_enter_location(location_id: String) -> void:
-	game_state.current_quest_id = ""
 	game_state.current_location_id = location_id
 
 	var dialogue_id := location_id
