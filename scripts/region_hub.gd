@@ -3,11 +3,13 @@ extends Control
 signal back_to_world_map
 signal enter_location(location_id: String)
 signal start_combat
+signal start_quest(quest_id: String)
 
 var GameData := preload("res://scripts/game_data.gd")
 var WorldRules := preload("res://scripts/world_rules.gd")
 
-var _pending_location_id := ""
+var _pending_action_type := ""
+var _pending_action_id := ""
 var _pending_required_to_add: Array[String] = []
 
 func _ready() -> void:
@@ -34,7 +36,8 @@ func _refresh() -> void:
 			label += " (requires %s)" % ", ".join(required.map(func(id): return GameData.get_companion_name(id)))
 
 		var not_recruited := _missing_not_recruited(required)
-		b.disabled = not_recruited.size() > 0
+		if not_recruited.size() > 0:
+			label += " [recruit %s]" % ", ".join(not_recruited.map(func(id): return GameData.get_companion_name(id)))
 		b.text = label
 		b.pressed.connect(func(loc_data = loc): _try_enter_location(loc_data))
 		$Panel/Root/Body/Locations/LocationsList.add_child(b)
@@ -43,14 +46,32 @@ func _refresh() -> void:
 		child.queue_free()
 	for q in WorldRules.available_quests(region, game_state):
 		var quest_id := String(q.get("id", ""))
+		if quest_id == "":
+			continue
 		var stage := game_state.get_quest_stage(quest_id)
+
+		var row := HBoxContainer.new()
+
 		var label := Label.new()
 		var text := "%s (stage %d)" % [GameData.get_quest_name(quest_id), stage]
 		var required := _required_companions(q)
 		if required.size() > 0:
 			text += " (requires %s)" % ", ".join(required.map(func(id): return GameData.get_companion_name(id)))
+		var not_recruited := _missing_not_recruited(required)
+		if not_recruited.size() > 0:
+			text += " [recruit %s]" % ", ".join(not_recruited.map(func(id): return GameData.get_companion_name(id)))
 		label.text = text
-		$Panel/Root/Body/Quests/QuestsList.add_child(label)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+
+		var btn := Button.new()
+		btn.text = stage <= 0 ? "Start" : "Continue"
+		if not_recruited.size() > 0:
+			btn.tooltip_text = "Recruit: %s" % ", ".join(not_recruited.map(func(id): return GameData.get_companion_name(id)))
+		btn.pressed.connect(func(id = quest_id, q_data = q): _try_start_quest(id, q_data))
+		row.add_child(btn)
+
+		$Panel/Root/Body/Quests/QuestsList.add_child(row)
 
 	_refresh_party()
 
@@ -123,7 +144,8 @@ func _try_enter_location(loc: Dictionary) -> void:
 
 	var not_active := _missing_not_active(required)
 	if not_active.size() > 0:
-		_pending_location_id = location_id
+		_pending_action_type = "location"
+		_pending_action_id = location_id
 		_pending_required_to_add = not_active
 		$RequireBringDialog.dialog_text = "Requires: %s\nBring them on this outing?" % ", ".join(not_active.map(func(id): return GameData.get_companion_name(id)))
 		$RequireBringDialog.popup_centered()
@@ -134,15 +156,43 @@ func _try_enter_location(loc: Dictionary) -> void:
 func _on_require_confirmed() -> void:
 	for id in _pending_required_to_add:
 		game_state.add_to_active_party(id)
-	var loc_id := _pending_location_id
-	_pending_location_id = ""
+
+	var action_type := _pending_action_type
+	var action_id := _pending_action_id
+	_pending_action_type = ""
+	_pending_action_id = ""
 	_pending_required_to_add = []
 	_refresh_party()
-	enter_location.emit(loc_id)
+
+	match action_type:
+		"location":
+			enter_location.emit(action_id)
+		"quest":
+			start_quest.emit(action_id)
 
 func _on_require_canceled() -> void:
-	_pending_location_id = ""
+	_pending_action_type = ""
+	_pending_action_id = ""
 	_pending_required_to_add = []
+
+func _try_start_quest(quest_id: String, q: Dictionary) -> void:
+	var required := _required_companions(q)
+	var not_recruited := _missing_not_recruited(required)
+	if not_recruited.size() > 0:
+		$RequireBlockedDialog.dialog_text = "Requires: %s\nRecruit them before starting this quest." % ", ".join(not_recruited.map(func(id): return GameData.get_companion_name(id)))
+		$RequireBlockedDialog.popup_centered()
+		return
+
+	var not_active := _missing_not_active(required)
+	if not_active.size() > 0:
+		_pending_action_type = "quest"
+		_pending_action_id = quest_id
+		_pending_required_to_add = not_active
+		$RequireBringDialog.dialog_text = "Requires: %s\nBring them on this quest?" % ", ".join(not_active.map(func(id): return GameData.get_companion_name(id)))
+		$RequireBringDialog.popup_centered()
+		return
+
+	start_quest.emit(quest_id)
 
 func _on_recruit_brann() -> void:
 	game_state.recruit("brann")

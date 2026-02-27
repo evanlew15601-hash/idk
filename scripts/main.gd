@@ -30,6 +30,7 @@ func _show_region_hub() -> void:
 	container.add_child(scene)
 	scene.back_to_world_map.connect(_on_back_to_world_map)
 	scene.enter_location.connect(_on_enter_location)
+	scene.start_quest.connect(_on_start_quest)
 	scene.start_combat.connect(_show_combat)
 
 func _on_back_to_world_map() -> void:
@@ -40,6 +41,10 @@ func _on_back_to_world_map() -> void:
 func _on_enter_location(location_id: String) -> void:
 	game_state.current_location_id = location_id
 	_show_dialogue("intro")
+
+func _on_start_quest(quest_id: String) -> void:
+	game_state.current_location_id = ""
+	_show_dialogue(quest_id)
 
 func _show_dialogue(dialogue_id: String) -> void:
 	_clear_container()

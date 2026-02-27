@@ -1,0 +1,16 @@
+:: start
+speaker: Narrator
+line: Breakwater's docks glitter with colored shards.
+goto: brann_only
+
+:: brann_only
+when: active_has brann
+speaker: Brann
+line: Sea-glass hunters are superstitious. They only talk when they trust who's listening.
+goto: main
+
+:: main
+speaker: Narrator
+line: If you're doing this, do it before the tide turns.
++ quest_stage sea_glass 1
+end

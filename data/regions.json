@@ -18,7 +18,7 @@
         {"id": "breakwater", "name": "Breakwater"}
       ],
       "quests": [
-        {"id": "sea_glass", "min_stage": 0}
+        {"id": "sea_glass", "min_stage": 0, "required_companions": ["brann"]}
       ]
     }
   ]

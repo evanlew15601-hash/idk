@@ -2,7 +2,7 @@
 
 A starter scaffold for a UI-first 2D RPG:
 
-- World map -> region hub (towns/cities + quests)
+- World map -> region hub (towns/cities + quests with Start/Continue)
 - VN-style dialogue with choices, a sample skill check, and state effects
 - Simple turn-based combat prototype
 
@@ -39,6 +39,8 @@ The game autosaves to `user://save.json` (Godot user data folder).
 - Data: `scripts/game_data.gd` loads `data/*.json`
 - Rules: `scripts/world_rules.gd` (quest/location availability)
   - Locations/quests can declare `required_companions: ["sera"]` in `data/regions.json`.
+    - If required companions are recruited but not in `active_party`, the UI prompts to bring them.
+    - If required companions aren’t recruited, the action is blocked.
 - State/save: `scripts/game_state.gd` (autoload) saves to `user://save.json`
 - Party/companions:
   - `data/companions.json` (definitions, including basic combat stats)
@@ -55,5 +57,6 @@ The game autosaves to `user://save.json` (Godot user data folder).
 ## Next steps
 
 - Write dialogue in `data/dialogue/*.dlg` (plain text) and keep IDs stable.
+  - Starting a quest looks for `data/dialogue/<quest_id>.dlg`.
 - Edit regions/locations in `data/regions.json` and quest names in `data/quests.json`.
 - Expand combat to an action economy, abilities, targeting, statuses, and AI.
