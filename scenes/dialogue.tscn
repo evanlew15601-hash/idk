@@ -25,6 +25,10 @@ offset_bottom = -24
 [node name="Speaker" type="Label" parent="Panel/VBox"]
 text = "Speaker"
 
+[node name="CheckResult" type="Label" parent="Panel/VBox"]
+text = ""
+autowrap_mode = 3
+
 [node name="Line" type="RichTextLabel" parent="Panel/VBox"]
 size_flags_vertical = 3
 bbcode_enabled = true

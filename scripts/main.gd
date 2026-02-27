@@ -34,6 +34,7 @@ func _show_region_hub() -> void:
 	scene.enter_location.connect(_on_enter_location)
 	scene.start_quest.connect(_on_start_quest)
 	scene.start_combat.connect(_show_combat)
+	scene.open_journal.connect(_show_journal)
 
 func _on_back_to_world_map() -> void:
 	game_state.current_location_id = ""
@@ -72,6 +73,12 @@ func _on_dialogue_finished() -> void:
 			game_state.current_quest_id = ""
 
 	_show_region_hub()
+
+func _show_journal() -> void:
+	_clear_container()
+	var scene := preload("res://scenes/quest_journal.tscn").instantiate()
+	container.add_child(scene)
+	scene.closed.connect(_show_region_hub)
 
 func _show_combat() -> void:
 	_clear_container()

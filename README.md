@@ -31,7 +31,7 @@ The game autosaves to `user://save.json` (Godot user data folder).
   - effects: `quest_stage`, `approval`, `party_add` (recruit), `party_remove` (dismiss), `flag`
   - flow: `goto:` on nodes
   - conditions: `when:` on nodes, and `[if ...]` / `[if_not ...]` on choices
-  - condition predicates: `active_has <companion_id>`, `recruited_has <companion_id>`
+  - condition predicates: `active_has <companion_id>`, `recruited_has <companion_id>`, `quest_stage_is <quest_id> <stage>`, `quest_stage_at_least <quest_id> <stage>`
 - Region/quest JSON is lightly validated when loaded; errors are printed to the Godot output.
 
 ## Core structure

@@ -1,11 +1,15 @@
 :: start
+speaker: Narrator
+line: The stones here remember things people try to forget.
 goto: missing_cart_complete
 
 :: missing_cart_complete
 when: quest_stage_is missing_cart 1
 speaker: Narrator
-line: Something's been dragged through the dust. Fresh, and angry.
+line: Among the broken stone you find wheel ruts and spilled grain—fresh enough to track. Whatever took the cart wanted speed, not silence.
 + quest_stage missing_cart 999
+end
+
 goto: sera
 
 :: sera

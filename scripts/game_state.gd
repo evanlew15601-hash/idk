@@ -41,6 +41,16 @@ var current_quest_id: String:
 var flags := {}
 var quest_stages := {}
 
+var _tracked_quest_id: String = ""
+var tracked_quest_id: String:
+	get:
+		return _tracked_quest_id
+	set(value):
+		if _tracked_quest_id == value:
+			return
+		_tracked_quest_id = value
+		_maybe_save()
+
 var roster: Array[String] = ["sera"]
 var active_party: Array[String] = ["sera"]
 
@@ -74,6 +84,8 @@ func set_quest_stage(quest_id: String, stage: int) -> void:
 		return
 	quest_stages[quest_id] = stage
 	quest_stage_changed.emit(quest_id, old_stage, stage)
+	if old_stage < 1 and stage >= 1 and _tracked_quest_id == "":
+		_tracked_quest_id = quest_id
 	_maybe_save()
 
 func get_approval(companion_id: String) -> int:
@@ -135,6 +147,7 @@ func save_game() -> void:
 		"current_quest_id": _current_quest_id,
 		"flags": flags,
 		"quest_stages": quest_stages,
+		"tracked_quest_id": _tracked_quest_id,
 		"roster": roster,
 		"active_party": active_party,
 		"companion_approval": companion_approval,
@@ -152,6 +165,7 @@ func reset_game() -> void:
 	_current_quest_id = ""
 	flags = {}
 	quest_stages = {}
+	_tracked_quest_id = ""
 	roster = ["sera"]
 	active_party = ["sera"]
 	companion_approval = {
@@ -176,6 +190,7 @@ func load_game() -> void:
 	_current_region_id = String(data.get("current_region_id", ""))
 	_current_location_id = String(data.get("current_location_id", ""))
 	_current_quest_id = String(data.get("current_quest_id", ""))
+	_tracked_quest_id = String(data.get("tracked_quest_id", ""))
 
 	var loaded_flags = data.get("flags", {})
 	if typeof(loaded_flags) == TYPE_DICTIONARY:

@@ -4,6 +4,7 @@ signal back_to_world_map
 signal enter_location(location_id: String)
 signal start_combat
 signal start_quest(quest_id: String)
+signal open_journal
 
 var GameData := preload("res://scripts/game_data.gd")
 var WorldRules := preload("res://scripts/world_rules.gd")
@@ -15,13 +16,16 @@ var _pending_required_to_add: Array[String] = []
 func _ready() -> void:
 	$Panel/Root/Header/Back.pressed.connect(func(): back_to_world_map.emit())
 	$Panel/Root/Footer/Combat.pressed.connect(_on_combat_pressed)
+	$Panel/Root/Footer/Journal.pressed.connect(func(): open_journal.emit())
 	$RequireBringDialog.confirmed.connect(_on_require_confirmed)
 	$RequireBringDialog.canceled.connect(_on_require_canceled)
 	_refresh()
 
 func _refresh() -> void:
 	var region := GameData.get_region(game_state.current_region_id)
-	$Panel/Root/Header/RegionName.text = String(region.get("name", "Unknown Region"))
+	var region_name := String(region.get("name", "Unknown Region"))
+	var tracked_text := _tracked_objective_text()
+	$Panel/Root/Header/RegionName.text = tracked_text == "" ? region_name : (region_name + "\n" + tracked_text)
 
 	for child in $Panel/Root/Body/Locations/LocationsList.get_children():
 		child.queue_free()
@@ -34,11 +38,19 @@ func _refresh() -> void:
 		if required.size() > 0:
 			label += " (requires %s)" % ", ".join(required.map(func(id): return GameData.get_companion_name(id)))
 
+		var objective_hint := _objective_hint_for_location(loc_id)
+		if objective_hint != "":
+			label += " [Objective]"
+
 		var not_recruited := _missing_not_recruited(required)
 		b.disabled = not_recruited.size() > 0
 		if not_recruited.size() > 0:
 			label += " [recruit %s]" % ", ".join(not_recruited.map(func(id): return GameData.get_companion_name(id)))
 			b.tooltip_text = "Recruit: %s" % ", ".join(not_recruited.map(func(id): return GameData.get_companion_name(id)))
+		if objective_hint != "":
+			if b.tooltip_text != "":
+				b.tooltip_text += "\n"
+			b.tooltip_text += objective_hint
 		b.text = label
 		b.pressed.connect(func(loc_data = loc): _try_enter_location(loc_data))
 		$Panel/Root/Body/Locations/LocationsList.add_child(b)
@@ -55,8 +67,12 @@ func _refresh() -> void:
 		var row := HBoxContainer.new()
 
 		var label := Label.new()
-		var stage_text := is_complete ? "complete" : "stage %d" % stage
+		var stage_text := is_complete ? "complete" : (stage <= 0 ? "available" : "stage %d" % stage)
 		var text := "%s (%s)" % [GameData.get_quest_name(quest_id), stage_text]
+		if not is_complete and stage > 0:
+			var objective := GameData.get_quest_objective(quest_id, stage)
+			if objective != "":
+				text += " — %s" % _shorten(objective, 64)
 		var required := WorldRules.required_companions(q)
 		if required.size() > 0:
 			text += " (requires %s)" % ", ".join(required.map(func(id): return GameData.get_companion_name(id)))
@@ -222,5 +238,37 @@ func _try_start_quest(quest_id: String, q: Dictionary) -> void:
 		return
 
 	start_quest.emit(quest_id)
+
+
+func _shorten(text: String, max_len: int) -> String:
+	if text.length() <= max_len:
+		return text
+	return text.substr(0, max_len - 1) + "…"
+
+func _tracked_objective_text() -> String:
+	var quest_id := String(game_state.tracked_quest_id)
+	if quest_id == "":
+		return ""
+	var stage := game_state.get_quest_stage(quest_id)
+	if stage <= 0:
+		return ""
+	var is_complete := stage >= WorldRules.QUEST_COMPLETE_STAGE
+	if is_complete:
+		return "Tracked: %s (Complete)" % GameData.get_quest_name(quest_id)
+	var objective := GameData.get_quest_objective(quest_id, stage)
+	if objective == "":
+		return "Tracked: %s" % GameData.get_quest_name(quest_id)
+	return "Objective: %s" % _shorten(objective, 72)
+
+func _objective_hint_for_location(location_id: String) -> String:
+	var quest_id := String(game_state.tracked_quest_id)
+	if quest_id == "":
+		return ""
+	var stage := game_state.get_quest_stage(quest_id)
+	if stage <= 0 or stage >= WorldRules.QUEST_COMPLETE_STAGE:
+		return ""
+	if GameData.get_quest_target_location(quest_id, stage) != location_id:
+		return ""
+	return "Objective: %s" % GameData.get_quest_name(quest_id)
 
 

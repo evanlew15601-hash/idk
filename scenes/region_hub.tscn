@@ -36,6 +36,7 @@ text = "Back"
 [node name="RegionName" type="Label" parent="Panel/Root/Header"]
 size_flags_horizontal = 3
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Body" type="HBoxContainer" parent="Panel/Root"]
 size_flags_vertical = 3
@@ -68,6 +69,9 @@ text = "Party"
 
 [node name="Combat" type="Button" parent="Panel/Root/Footer"]
 text = "Start Sample Combat"
+
+[node name="Journal" type="Button" parent="Panel/Root/Footer"]
+text = "Journal"
 
 [node name="Note" type="Label" parent="Panel/Root/Footer"]
 text = "Entering a location runs <location_id>.dlg. Starting a quest runs <quest_id>.dlg."

@@ -5,6 +5,7 @@ const WorldRules = preload("res://scripts/world_rules.gd")
 static var _loaded := false
 static var _regions: Array[Dictionary] = []
 static var _regions_by_id := {}
+static var _quests: Array[Dictionary] = []
 static var _quests_by_id := {}
 static var _companions_by_id := {}
 
@@ -16,6 +17,21 @@ static func get_region(region_id: String) -> Dictionary:
 	_ensure_loaded()
 	return _regions_by_id.get(region_id, {})
 
+static func list_quests() -> Array[Dictionary]:
+	_ensure_loaded()
+	return _quests
+
+static func get_region_id_for_location(location_id: String) -> String:
+	_ensure_loaded()
+	for r in _regions:
+		var region_id := String(r.get("id", ""))
+		for loc in r.get("locations", []):
+			if typeof(loc) != TYPE_DICTIONARY:
+				continue
+			if String(loc.get("id", "")) == location_id:
+				return region_id
+	return ""
+
 static func get_quest(quest_id: String) -> Dictionary:
 	_ensure_loaded()
 	return _quests_by_id.get(quest_id, {})
@@ -23,6 +39,38 @@ static func get_quest(quest_id: String) -> Dictionary:
 static func get_quest_name(quest_id: String) -> String:
 	var q := get_quest(quest_id)
 	return String(q.get("name", quest_id))
+
+static func get_quest_summary(quest_id: String) -> String:
+	var q := get_quest(quest_id)
+	return String(q.get("summary", ""))
+
+static func get_quest_stage_info(quest_id: String, stage: int) -> Dictionary:
+	var q := get_quest(quest_id)
+	var stages = q.get("stages", {})
+	if typeof(stages) != TYPE_DICTIONARY:
+		return {}
+	var sd: Dictionary = stages
+	var key := str(stage)
+	if sd.has(key) and typeof(sd[key]) == TYPE_DICTIONARY:
+		return sd[key]
+
+	var best_key := -1
+	var best: Dictionary = {}
+	for k in sd.keys():
+		var ks := int(k)
+		if ks <= stage and ks > best_key and typeof(sd[k]) == TYPE_DICTIONARY:
+			best_key = ks
+			best = sd[k]
+	return best
+
+static func get_quest_stage_title(quest_id: String, stage: int) -> String:
+	return String(get_quest_stage_info(quest_id, stage).get("title", ""))
+
+static func get_quest_objective(quest_id: String, stage: int) -> String:
+	return String(get_quest_stage_info(quest_id, stage).get("objective", ""))
+
+static func get_quest_target_location(quest_id: String, stage: int) -> String:
+	return String(get_quest_stage_info(quest_id, stage).get("target_location", ""))
 
 static func get_companion(companion_id: String) -> Dictionary:
 	_ensure_loaded()
@@ -92,6 +140,7 @@ static func _load_quests() -> void:
 		push_error("%s: expected { quests: [] }" % path)
 		return
 
+	_quests = []
 	_quests_by_id = {}
 	for q in list:
 		if typeof(q) != TYPE_DICTIONARY:
@@ -104,6 +153,7 @@ static func _load_quests() -> void:
 		if _quests_by_id.has(id):
 			push_error("%s: duplicate quest id '%s'" % [path, id])
 			continue
+		_quests.append(q)
 		_quests_by_id[id] = q
 
 static func _load_companions() -> void:
@@ -138,6 +188,15 @@ static func _load_companions() -> void:
 		_companions_by_id[id] = c
 
 static func _validate_data() -> void:
+	var location_ids := {}
+	for region in _regions:
+		for loc in region.get("locations", []):
+			if typeof(loc) != TYPE_DICTIONARY:
+				continue
+			var location_id := String(loc.get("id", ""))
+			if location_id != "":
+				location_ids[location_id] = true
+
 	for region in _regions:
 		var region_id := String(region.get("id", ""))
 
@@ -170,3 +229,19 @@ static func _validate_data() -> void:
 			var dlg_path := "res://data/dialogue/%s.dlg" % quest_id
 			if not FileAccess.file_exists(dlg_path):
 				push_warning("Missing quest dialogue: %s" % dlg_path)
+
+	for q in _quests:
+		var quest_id := String(q.get("id", ""))
+		if quest_id == "":
+			continue
+		var stages = q.get("stages", {})
+		if typeof(stages) != TYPE_DICTIONARY:
+			continue
+		var sd: Dictionary = stages
+		for k in sd.keys():
+			if typeof(sd[k]) != TYPE_DICTIONARY:
+				continue
+			var stage_info: Dictionary = sd[k]
+			var target_location := String(stage_info.get("target_location", ""))
+			if target_location != "" and not location_ids.has(target_location):
+				push_warning("quests.json: quest '%s' stage '%s' targets unknown location '%s'" % [quest_id, String(k), target_location])

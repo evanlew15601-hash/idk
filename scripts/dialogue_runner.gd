@@ -7,11 +7,14 @@ var _nodes: Dictionary = {}
 var _current_node_id: String = ""
 var _finished := false
 
+var _last_roll_info: Dictionary = {}
+
 func start(dialogue: Dictionary, state: Node) -> void:
 	_state = state
 	_nodes = dialogue.get("nodes", {})
 	_current_node_id = String(dialogue.get("start", ""))
 	_finished = _current_node_id == ""
+	_last_roll_info = {}
 	_normalize()
 
 func is_finished() -> bool:
@@ -32,33 +35,41 @@ func get_line() -> String:
 func get_choices() -> Array:
 	return _available_choices()
 
+func get_last_roll_info() -> Dictionary:
+	return _last_roll_info
+
 func can_continue() -> bool:
 	return get_choices().size() == 0 and not _finished
 
 func choose(choice_index: int) -> void:
-	if _finished:
-		return
 	var choices := _available_choices()
 	if choice_index < 0 or choice_index >= choices.size():
 		return
+
 	var choice: Dictionary = choices[choice_index]
+	_last_roll_info = {}
 
-	var check := choice.get("check", null)
+	var goto_id := String(choice.get("goto", ""))
+	var check = choice.get("check", null)
 	if check != null:
+		var skill := String(check.get("skill", ""))
 		var dc := int(check.get("dc", 0))
-		var skill_id := String(check.get("skill", ""))
 		var roll := randi_range(1, 20)
-		var bonus := _state.get_skill_bonus(skill_id)
+		var bonus := int(_state.get_skill_bonus(skill))
 		var total := roll + bonus
-		if total < dc:
-			if _nodes.has("failed_check"):
-				_current_node_id = "failed_check"
-				_normalize()
-				return
-			_finished = true
-			return
+		var success := total >= dc
+		_last_roll_info = {
+			"skill": skill,
+			"dc": dc,
+			"roll": roll,
+			"bonus": bonus,
+			"total": total,
+			"success": success,
+		}
+		if not success:
+			goto_id = "failed_check"
 
-	_current_node_id = String(choice.get("goto", ""))
+	_current_node_id = goto_id
 	if _current_node_id == "":
 		_finished = true
 		return
@@ -67,6 +78,7 @@ func choose(choice_index: int) -> void:
 func continue_dialogue() -> void:
 	if _finished:
 		return
+	_last_roll_info = {}
 	var node := get_current_node()
 	_apply_effects(node.get("effects", []))
 	if bool(node.get("end", false)):

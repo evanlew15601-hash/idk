@@ -35,6 +35,7 @@ func start(dialogue_id: String) -> void:
 
 func _render_error() -> void:
 	$Panel/VBox/Speaker.text = "Dialogue Validation"
+	$Panel/VBox/CheckResult.text = ""
 	$Panel/VBox/Line.text = "\n".join(_errors)
 
 	for child in $Panel/VBox/Choices.get_children():
@@ -49,6 +50,18 @@ func _render() -> void:
 	$Panel/VBox/Speaker.text = _runner.get_speaker()
 	$Panel/VBox/Line.text = _runner.get_line()
 
+	var roll_info := _runner.get_last_roll_info()
+	if roll_info.size() > 0:
+		var skill := String(roll_info.get("skill", ""))
+		var dc := int(roll_info.get("dc", 0))
+		var roll := int(roll_info.get("roll", 0))
+		var bonus := int(roll_info.get("bonus", 0))
+		var total := int(roll_info.get("total", 0))
+		var success := bool(roll_info.get("success", false))
+		$Panel/VBox/CheckResult.text = "%s check: %d + %d = %d vs DC %d (%s)" % [skill.capitalize(), roll, bonus, total, dc, success ? "Success" : "Fail"]
+	else:
+		$Panel/VBox/CheckResult.text = ""
+
 	for child in $Panel/VBox/Choices.get_children():
 		child.queue_free()
 
@@ -58,7 +71,11 @@ func _render() -> void:
 	for i in range(choices.size()):
 		var c: Dictionary = choices[i]
 		var btn := Button.new()
-		btn.text = String(c.get("text", "Choice"))
+		var text := String(c.get("text", "Choice"))
+		var check = c.get("check", null)
+		if check != null:
+			text += " (%s DC %d)" % [String(check.get("skill", "")).capitalize(), int(check.get("dc", 0))]
+		btn.text = text
 		btn.pressed.connect(func(): _on_choice(i))
 		$Panel/VBox/Choices.add_child(btn)
 

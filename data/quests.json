@@ -1,6 +1,36 @@
 {
   "quests": [
-    {"id": "missing_cart", "name": "The Missing Cart"},
-    {"id": "sea_glass", "name": "Sea Glass"}
+    {
+      "id": "missing_cart",
+      "name": "The Missing Cart",
+      "summary": "Merchants are disappearing on the road outside Grayford. Someone is taking carts and leaving no witnesses.",
+      "stages": {
+        "1": {
+          "title": "Investigate the road",
+          "objective": "Travel to the Old Ruins and look for signs of the missing cart.",
+          "target_location": "old_ruins"
+        },
+        "999": {
+          "title": "The trail goes cold",
+          "objective": "You found evidence at the Old Ruins. For now, the road is quiet."
+        }
+      }
+    },
+    {
+      "id": "sea_glass",
+      "name": "Sea Glass",
+      "summary": "Breakwater's docks are full of scavengers and superstitions. A quick job, if you can move fast.",
+      "stages": {
+        "1": {
+          "title": "Before the tide turns",
+          "objective": "Go to Breakwater and collect sea-glass before the tide comes in.",
+          "target_location": "breakwater"
+        },
+        "999": {
+          "title": "Shards and salt",
+          "objective": "You collected the sea-glass and got out before the tide swallowed the docks."
+        }
+      }
+    }
   ]
 }
