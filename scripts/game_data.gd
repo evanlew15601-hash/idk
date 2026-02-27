@@ -1,5 +1,7 @@
 extends Node
 
+const WorldRules = preload("res://scripts/world_rules.gd")
+
 static var _loaded := false
 static var _regions: Array[Dictionary] = []
 static var _regions_by_id := {}
@@ -37,6 +39,7 @@ static func _ensure_loaded() -> void:
 	_load_quests()
 	_load_regions()
 	_load_companions()
+	_validate_data()
 
 static func _load_regions() -> void:
 	var path := "res://data/regions.json"
@@ -133,3 +136,31 @@ static func _load_companions() -> void:
 			push_error("%s: duplicate companion id '%s'" % [path, id])
 			continue
 		_companions_by_id[id] = c
+
+static func _validate_data() -> void:
+	for region in _regions:
+		var region_id := String(region.get("id", ""))
+
+		for loc in region.get("locations", []):
+			if typeof(loc) != TYPE_DICTIONARY:
+				continue
+			var ld: Dictionary = loc
+			for cid in WorldRules.required_companions(ld):
+				if not _companions_by_id.has(cid):
+					push_error("regions.json: region '%s' location '%s' requires unknown companion '%s'" % [region_id, String(ld.get("id", "")), cid])
+
+		for q in region.get("quests", []):
+			if typeof(q) != TYPE_DICTIONARY:
+				continue
+			var qd: Dictionary = q
+			var quest_id := String(qd.get("id", ""))
+			if quest_id == "":
+				continue
+			if not _quests_by_id.has(quest_id):
+				push_error("regions.json: region '%s' references unknown quest '%s'" % [region_id, quest_id])
+			for cid in WorldRules.required_companions(qd):
+				if not _companions_by_id.has(cid):
+					push_error("regions.json: region '%s' quest '%s' requires unknown companion '%s'" % [region_id, quest_id, cid])
+			var dlg_path := "res://data/dialogue/%s.dlg" % quest_id
+			if not FileAccess.file_exists(dlg_path):
+				push_warning("Missing quest dialogue: %s" % dlg_path)

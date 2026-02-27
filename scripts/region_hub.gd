@@ -30,13 +30,15 @@ func _refresh() -> void:
 		var loc_id := String(loc.get("id", ""))
 		var label := String(loc.get("name", loc_id != "" ? loc_id : "Location"))
 
-		var required := _required_companions(loc)
+		var required := WorldRules.required_companions(loc)
 		if required.size() > 0:
 			label += " (requires %s)" % ", ".join(required.map(func(id): return GameData.get_companion_name(id)))
 
 		var not_recruited := _missing_not_recruited(required)
+		b.disabled = not_recruited.size() > 0
 		if not_recruited.size() > 0:
 			label += " [recruit %s]" % ", ".join(not_recruited.map(func(id): return GameData.get_companion_name(id)))
+			b.tooltip_text = "Recruit: %s" % ", ".join(not_recruited.map(func(id): return GameData.get_companion_name(id)))
 		b.text = label
 		b.pressed.connect(func(loc_data = loc): _try_enter_location(loc_data))
 		$Panel/Root/Body/Locations/LocationsList.add_child(b)
@@ -53,7 +55,7 @@ func _refresh() -> void:
 
 		var label := Label.new()
 		var text := "%s (stage %d)" % [GameData.get_quest_name(quest_id), stage]
-		var required := _required_companions(q)
+		var required := WorldRules.required_companions(q)
 		if required.size() > 0:
 			text += " (requires %s)" % ", ".join(required.map(func(id): return GameData.get_companion_name(id)))
 		var not_recruited := _missing_not_recruited(required)
@@ -65,6 +67,7 @@ func _refresh() -> void:
 
 		var btn := Button.new()
 		btn.text = stage <= 0 ? "Start" : "Continue"
+		btn.disabled = not_recruited.size() > 0
 		if not_recruited.size() > 0:
 			btn.tooltip_text = "Recruit: %s" % ", ".join(not_recruited.map(func(id): return GameData.get_companion_name(id)))
 		btn.pressed.connect(func(id = quest_id, q_data = q): _try_start_quest(id, q_data))
@@ -78,7 +81,8 @@ func _refresh_party() -> void:
 	for child in $Panel/Root/Body/Party/PartyList.get_children():
 		child.queue_free()
 
-	var required_now := _current_context_required_companions()
+	var region := GameData.get_region(game_state.current_region_id)
+	var required_now := WorldRules.required_companions_for_context(region, game_state)
 	for companion_id in game_state.roster:
 		var row := HBoxContainer.new()
 
@@ -106,30 +110,11 @@ func _toggle_active(companion_id: String) -> void:
 		game_state.add_to_active_party(companion_id)
 	_refresh_party()
 
-func _current_context_required_companions() -> Array[String]:
-	var region := GameData.get_region(game_state.current_region_id)
-	if game_state.current_quest_id != "":
-		for q in region.get("quests", []):
-			if typeof(q) != TYPE_DICTIONARY:
-				continue
-			var qd: Dictionary = q
-			if String(qd.get("id", "")) == game_state.current_quest_id:
-				return _required_companions(qd)
-		return []
 
-	if game_state.current_location_id != "":
-		for loc in region.get("locations", []):
-			if typeof(loc) != TYPE_DICTIONARY:
-				continue
-			var ld: Dictionary = loc
-			if String(ld.get("id", "")) == game_state.current_location_id:
-				return _required_companions(ld)
-		return []
-
-	return []
 
 func _on_combat_pressed() -> void:
-	var required := _current_context_required_companions()
+	var region := GameData.get_region(game_state.current_region_id)
+	var required := WorldRules.required_companions_for_context(region, game_state)
 	var not_recruited := _missing_not_recruited(required)
 	if not_recruited.size() > 0:
 		$RequireBlockedDialog.dialog_text = "Requires: %s\nRecruit them before combat." % ", ".join(not_recruited.map(func(id): return GameData.get_companion_name(id)))
@@ -147,16 +132,7 @@ func _on_combat_pressed() -> void:
 
 	start_combat.emit()
 
-func _required_companions(entry: Dictionary) -> Array[String]:
-	var raw = entry.get("required_companions", [])
-	if typeof(raw) != TYPE_ARRAY:
-		return []
-	var result: Array[String] = []
-	for v in raw:
-		var id := String(v)
-		if id != "":
-			result.append(id)
-	return result
+
 
 func _missing_not_recruited(required: Array[String]) -> Array[String]:
 	var missing: Array[String] = []
@@ -177,7 +153,7 @@ func _try_enter_location(loc: Dictionary) -> void:
 	if location_id == "":
 		return
 
-	var required := _required_companions(loc)
+	var required := WorldRules.required_companions(loc)
 	var not_recruited := _missing_not_recruited(required)
 	if not_recruited.size() > 0:
 		$RequireBlockedDialog.dialog_text = "Requires: %s\nRecruit them before entering." % ", ".join(not_recruited.map(func(id): return GameData.get_companion_name(id)))
@@ -220,7 +196,13 @@ func _on_require_canceled() -> void:
 	_pending_required_to_add = []
 
 func _try_start_quest(quest_id: String, q: Dictionary) -> void:
-	var required := _required_companions(q)
+	var dlg_path := "res://data/dialogue/%s.dlg" % quest_id
+	if not FileAccess.file_exists(dlg_path):
+		$RequireBlockedDialog.dialog_text = "Missing quest dialogue: %s" % dlg_path
+		$RequireBlockedDialog.popup_centered()
+		return
+
+	var required := WorldRules.required_companions(q)
 	var not_recruited := _missing_not_recruited(required)
 	if not_recruited.size() > 0:
 		$RequireBlockedDialog.dialog_text = "Requires: %s\nRecruit them before starting this quest." % ", ".join(not_recruited.map(func(id): return GameData.get_companion_name(id)))
