@@ -12,5 +12,5 @@ goto: main
 :: main
 speaker: Narrator
 line: If you're doing this, do it before the tide turns.
-+ quest_stage sea_glass 1
++ quest_stage sea_glass 999
 end

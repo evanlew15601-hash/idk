@@ -53,8 +53,19 @@ func _show_dialogue(dialogue_id: String) -> void:
 	_clear_container()
 	var scene := preload("res://scenes/dialogue.tscn").instantiate()
 	container.add_child(scene)
-	scene.finished.connect(_show_region_hub)
+	scene.finished.connect(_on_dialogue_finished)
 	scene.start(dialogue_id)
+
+func _on_dialogue_finished() -> void:
+	if game_state.current_location_id != "":
+		game_state.current_location_id = ""
+
+	if game_state.current_quest_id != "":
+		var quest_id := game_state.current_quest_id
+		if game_state.get_quest_stage(quest_id) >= 999:
+			game_state.current_quest_id = ""
+
+	_show_region_hub()
 
 func _show_combat() -> void:
 	_clear_container()

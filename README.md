@@ -60,5 +60,6 @@ The game autosaves to `user://save.json` (Godot user data folder).
 
 - Write dialogue in `data/dialogue/*.dlg` (plain text) and keep IDs stable.
   - Starting a quest looks for `data/dialogue/<quest_id>.dlg`.
+  - Convention: quest stage >= 999 means “complete” (clears `current_quest_id` when dialogue ends).
 - Edit regions/locations in `data/regions.json` and quest names in `data/quests.json`.
 - Expand combat to an action economy, abilities, targeting, statuses, and AI.

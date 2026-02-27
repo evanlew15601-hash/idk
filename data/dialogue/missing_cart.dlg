@@ -1,5 +1,5 @@
 :: start
 speaker: Sera
 line: Missing carts, missing people. If you want to poke at it, do it properly.
-+ quest_stage missing_cart 1
++ quest_stage missing_cart 999
 end
