@@ -13,6 +13,7 @@ func setup(combatants: Array[Dictionary]) -> void:
 	_turn_index = 0
 	_finished = false
 	_result = ""
+	_advance_to_next_alive()
 
 func setup_demo() -> void:
 	setup([
@@ -40,6 +41,17 @@ func end_turn() -> void:
 	if _finished:
 		return
 	_turn_index = (_turn_index + 1) % _combatants.size()
+	_advance_to_next_alive()
+
+func _advance_to_next_alive() -> void:
+	if _combatants.size() == 0:
+		_finished = true
+		_result = "defeat"
+		return
+	var guard := _combatants.size()
+	while guard > 0 and int(_combatants[_turn_index].get("hp", 0)) <= 0:
+		_turn_index = (_turn_index + 1) % _combatants.size()
+		guard -= 1
 
 func player_attack_first_enemy() -> Array[String]:
 	if _finished:

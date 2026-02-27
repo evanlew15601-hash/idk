@@ -36,7 +36,7 @@ The game autosaves to `user://save.json` (Godot user data folder).
 - Rules: `scripts/world_rules.gd` (quest/location availability)
 - State/save: `scripts/game_state.gd` (autoload) saves to `user://save.json`
 - Party/companions:
-  - `data/companions.json` (definitions)
+  - `data/companions.json` (definitions, including basic combat stats)
   - `game_state.party` and `game_state.companion_approval`
 - Narrative:
   - `scripts/dialogue_text_db.gd` parses `data/dialogue/*.dlg`

@@ -1,6 +1,6 @@
 {
   "companions": [
-    {"id": "sera", "name": "Sera"},
-    {"id": "brann", "name": "Brann"}
+    {"id": "sera", "name": "Sera", "combat": {"hp": 14, "ac": 13, "init_bonus": 3}},
+    {"id": "brann", "name": "Brann", "combat": {"hp": 16, "ac": 14, "init_bonus": 1}}
   ]
 }

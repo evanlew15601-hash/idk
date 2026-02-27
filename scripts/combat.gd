@@ -3,6 +3,7 @@ extends Control
 signal finished
 
 var CombatEngine := preload("res://scripts/combat_engine.gd")
+var GameData := preload("res://scripts/game_data.gd")
 
 var _engine: CombatEngine
 
@@ -13,9 +14,48 @@ func _ready() -> void:
 	$Panel/VBox/Buttons/Flee.pressed.connect(func(): finished.emit())
 
 	_engine = CombatEngine.new()
-	_engine.setup_demo()
+	_engine.setup(_build_demo_encounter())
 	_log("Initiative order: %s" % ", ".join(_engine.get_combatants().map(func(c): return "%s(%d)" % [c.get("name", ""), c.get("init", 0)])))
 	_render()
+
+func _build_demo_encounter() -> Array[Dictionary]:
+	var combatants: Array[Dictionary] = []
+
+	for member_id in game_state.party:
+		combatants.append(_build_party_combatant(member_id))
+
+	combatants.append({
+		"id": "bandit",
+		"name": "Bandit",
+		"team": "enemy",
+		"hp": 12,
+		"ac": 12,
+		"init": randi_range(1, 20) + 1,
+	})
+
+	return combatants
+
+func _build_party_combatant(member_id: String) -> Dictionary:
+	if member_id == "player":
+		return {
+			"id": "player",
+			"name": "You",
+			"team": "party",
+			"hp": 18,
+			"ac": 14,
+			"init": randi_range(1, 20) + 2,
+		}
+
+	var c := GameData.get_companion(member_id)
+	var combat := c.get("combat", {})
+	return {
+		"id": member_id,
+		"name": GameData.get_companion_name(member_id),
+		"team": "party",
+		"hp": int(combat.get("hp", 12)),
+		"ac": int(combat.get("ac", 12)),
+		"init": randi_range(1, 20) + int(combat.get("init_bonus", 0)),
+	}
 
 func _render() -> void:
 	if _engine == null:
