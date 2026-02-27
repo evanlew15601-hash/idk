@@ -1,0 +1,47 @@
+extends Control
+
+@onready var container := Control.new()
+
+func _ready() -> void:
+	add_child(container)
+	container.anchors_preset = Control.PRESET_FULL_RECT
+	_show_world_map()
+
+func _clear_container() -> void:
+	for child in container.get_children():
+		child.queue_free()
+
+func _show_world_map() -> void:
+	_clear_container()
+	var scene := preload("res://scenes/world_map.tscn").instantiate()
+	container.add_child(scene)
+	scene.region_selected.connect(_on_region_selected)
+
+func _on_region_selected(region_id: String) -> void:
+	game_state.current_region_id = region_id
+	_show_region_hub()
+
+func _show_region_hub() -> void:
+	_clear_container()
+	var scene := preload("res://scenes/region_hub.tscn").instantiate()
+	container.add_child(scene)
+	scene.back_to_world_map.connect(_show_world_map)
+	scene.enter_location.connect(_on_enter_location)
+	scene.start_combat.connect(_show_combat)
+
+func _on_enter_location(location_id: String) -> void:
+	game_state.current_location_id = location_id
+	_show_dialogue("intro")
+
+func _show_dialogue(dialogue_id: String) -> void:
+	_clear_container()
+	var scene := preload("res://scenes/dialogue.tscn").instantiate()
+	container.add_child(scene)
+	scene.finished.connect(_show_region_hub)
+	scene.start(dialogue_id)
+
+func _show_combat() -> void:
+	_clear_container()
+	var scene := preload("res://scenes/combat.tscn").instantiate()
+	container.add_child(scene)
+	scene.finished.connect(_show_region_hub)

@@ -1,0 +1,41 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat.gd" id="1"]
+
+[node name="Combat" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Panel" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="VBox" type="VBoxContainer" parent="Panel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24
+offset_top = 24
+offset_right = -24
+offset_bottom = -24
+
+[node name="Title" type="Label" parent="Panel/VBox"]
+text = "Sample Turn-Based Combat"
+
+[node name="Log" type="RichTextLabel" parent="Panel/VBox"]
+size_flags_vertical = 3
+bbcode_enabled = true
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/VBox"]
+
+[node name="Attack" type="Button" parent="Panel/VBox/Buttons"]
+text = "Attack"
+
+[node name="EndTurn" type="Button" parent="Panel/VBox/Buttons"]
+text = "End Turn"
+
+[node name="Flee" type="Button" parent="Panel/VBox/Buttons"]
+text = "Leave Combat"

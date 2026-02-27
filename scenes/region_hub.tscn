@@ -1,0 +1,61 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/region_hub.gd" id="1"]
+[ext_resource type="Script" path="res://data/game_data.gd" id="2"]
+
+[node name="RegionHub" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Panel" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Root" type="VBoxContainer" parent="Panel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24
+offset_top = 24
+offset_right = -24
+offset_bottom = -24
+
+[node name="Header" type="HBoxContainer" parent="Panel/Root"]
+
+[node name="Back" type="Button" parent="Panel/Root/Header"]
+text = "Back"
+
+[node name="RegionName" type="Label" parent="Panel/Root/Header"]
+size_flags_horizontal = 3
+horizontal_alignment = 1
+
+[node name="Body" type="HBoxContainer" parent="Panel/Root"]
+size_flags_vertical = 3
+
+[node name="Locations" type="VBoxContainer" parent="Panel/Root/Body"]
+size_flags_horizontal = 3
+
+[node name="LocationsTitle" type="Label" parent="Panel/Root/Body/Locations"]
+text = "Locations"
+
+[node name="LocationsList" type="VBoxContainer" parent="Panel/Root/Body/Locations"]
+
+[node name="Quests" type="VBoxContainer" parent="Panel/Root/Body"]
+size_flags_horizontal = 3
+
+[node name="QuestsTitle" type="Label" parent="Panel/Root/Body/Quests"]
+text = "Quests"
+
+[node name="QuestsList" type="VBoxContainer" parent="Panel/Root/Body/Quests"]
+
+[node name="Footer" type="HBoxContainer" parent="Panel/Root"]
+
+[node name="Combat" type="Button" parent="Panel/Root/Footer"]
+text = "Start Sample Combat"
+
+[node name="Note" type="Label" parent="Panel/Root/Footer"]
+text = "Entering a location starts a sample VN dialogue."
+size_flags_horizontal = 3

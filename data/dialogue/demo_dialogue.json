@@ -1,0 +1,37 @@
+{
+  "intro": {
+    "nodes": {
+      "start": {
+        "speaker": "Sera",
+        "line": "So. This is <b>Grayford</b>. You look like you've got questions.",
+        "choices": [
+          {"text": "Ask about the missing cart (Persuasion DC 12)", "goto": "cart", "check": {"skill": "persuasion", "dc": 12}},
+          {"text": "Keep it brief.", "goto": "brief"}
+        ]
+      },
+      "cart": {
+        "speaker": "Sera",
+        "line": "Fine. People vanish on the road. Merchants complain. Guards shrug.",
+        "effects": [
+          {"type": "quest_stage", "quest": "missing_cart", "stage": 1},
+          {"type": "approval", "companion": "sera", "delta": 1}
+        ],
+        "end": true
+      },
+      "brief": {
+        "speaker": "Sera",
+        "line": "Good. Let's not die in a ditch for small talk.",
+        "effects": [
+          {"type": "approval", "companion": "sera", "delta": -1}
+        ],
+        "end": true
+      },
+      "failed_check": {
+        "speaker": "Sera",
+        "line": "Nice try. If you want answers, earn them.",
+        "end": true
+      }
+    },
+    "start": "start"
+  }
+}
