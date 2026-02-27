@@ -1,5 +1,7 @@
 extends Control
 
+var WorldRules := preload("res://scripts/world_rules.gd")
+
 @onready var container := Control.new()
 
 func _ready() -> void:
@@ -62,7 +64,7 @@ func _on_dialogue_finished() -> void:
 
 	if game_state.current_quest_id != "":
 		var quest_id := game_state.current_quest_id
-		if game_state.get_quest_stage(quest_id) >= 999:
+		if game_state.get_quest_stage(quest_id) >= WorldRules.QUEST_COMPLETE_STAGE:
 			game_state.current_quest_id = ""
 
 	_show_region_hub()

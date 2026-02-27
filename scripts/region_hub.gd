@@ -50,11 +50,13 @@ func _refresh() -> void:
 		if quest_id == "":
 			continue
 		var stage := game_state.get_quest_stage(quest_id)
+		var is_complete := stage >= WorldRules.QUEST_COMPLETE_STAGE
 
 		var row := HBoxContainer.new()
 
 		var label := Label.new()
-		var text := "%s (stage %d)" % [GameData.get_quest_name(quest_id), stage]
+		var stage_text := is_complete ? "complete" : "stage %d" % stage
+		var text := "%s (%s)" % [GameData.get_quest_name(quest_id), stage_text]
 		var required := WorldRules.required_companions(q)
 		if required.size() > 0:
 			text += " (requires %s)" % ", ".join(required.map(func(id): return GameData.get_companion_name(id)))
@@ -66,11 +68,12 @@ func _refresh() -> void:
 		row.add_child(label)
 
 		var btn := Button.new()
-		btn.text = stage <= 0 ? "Start" : "Continue"
-		btn.disabled = not_recruited.size() > 0
+		btn.text = is_complete ? "Done" : (stage <= 0 ? "Start" : "Continue")
+		btn.disabled = is_complete or not_recruited.size() > 0
 		if not_recruited.size() > 0:
 			btn.tooltip_text = "Recruit: %s" % ", ".join(not_recruited.map(func(id): return GameData.get_companion_name(id)))
-		btn.pressed.connect(func(id = quest_id, q_data = q): _try_start_quest(id, q_data))
+		if not btn.disabled:
+			btn.pressed.connect(func(id = quest_id, q_data = q): _try_start_quest(id, q_data))
 		row.add_child(btn)
 
 		$Panel/Root/Body/Quests/QuestsList.add_child(row)

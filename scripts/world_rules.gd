@@ -1,5 +1,7 @@
 extends Node
 
+const QUEST_COMPLETE_STAGE := 999
+
 static func available_locations(region: Dictionary, state: Node) -> Array:
 	return region.get("locations", [])
 
