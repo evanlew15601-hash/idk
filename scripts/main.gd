@@ -5,6 +5,9 @@ extends Control
 func _ready() -> void:
 	add_child(container)
 	container.anchors_preset = Control.PRESET_FULL_RECT
+	if game_state.current_region_id != "":
+		_show_region_hub()
+		return
 	_show_world_map()
 
 func _clear_container() -> void:
@@ -25,9 +28,14 @@ func _show_region_hub() -> void:
 	_clear_container()
 	var scene := preload("res://scenes/region_hub.tscn").instantiate()
 	container.add_child(scene)
-	scene.back_to_world_map.connect(_show_world_map)
+	scene.back_to_world_map.connect(_on_back_to_world_map)
 	scene.enter_location.connect(_on_enter_location)
 	scene.start_combat.connect(_show_combat)
+
+func _on_back_to_world_map() -> void:
+	game_state.current_location_id = ""
+	game_state.current_region_id = ""
+	_show_world_map()
 
 func _on_enter_location(location_id: String) -> void:
 	game_state.current_location_id = location_id

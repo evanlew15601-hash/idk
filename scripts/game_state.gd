@@ -1,7 +1,27 @@
 extends Node
 
-var current_region_id: String = ""
-var current_location_id: String = ""
+const SAVE_PATH := "user://save.json"
+const SAVE_VERSION := 1
+
+var _current_region_id: String = ""
+var current_region_id: String:
+	get:
+		return _current_region_id
+	set(value):
+		if _current_region_id == value:
+			return
+		_current_region_id = value
+		save_game()
+
+var _current_location_id: String = ""
+var current_location_id: String:
+	get:
+		return _current_location_id
+	set(value):
+		if _current_location_id == value:
+			return
+		_current_location_id = value
+		save_game()
 
 var flags := {}
 var quest_stages := {}
@@ -13,20 +33,72 @@ var skills := {
 	"persuasion": 3,
 }
 
+func _ready() -> void:
+	load_game()
+
 func get_flag(flag_id: String, default_value := false):
 	return flags.get(flag_id, default_value)
 
 func set_flag(flag_id: String, value) -> void:
+	if flags.get(flag_id, null) == value:
+		return
 	flags[flag_id] = value
+	save_game()
 
 func get_quest_stage(quest_id: String) -> int:
 	return int(quest_stages.get(quest_id, 0))
 
 func set_quest_stage(quest_id: String, stage: int) -> void:
+	if int(quest_stages.get(quest_id, 0)) == stage:
+		return
 	quest_stages[quest_id] = stage
+	save_game()
 
 func add_approval(companion_id: String, delta: int) -> void:
 	companion_approval[companion_id] = int(companion_approval.get(companion_id, 0)) + delta
+	save_game()
 
 func get_skill_bonus(skill_id: String) -> int:
 	return int(skills.get(skill_id, 0))
+
+func save_game() -> void:
+	var data := {
+		"version": SAVE_VERSION,
+		"current_region_id": _current_region_id,
+		"current_location_id": _current_location_id,
+		"flags": flags,
+		"quest_stages": quest_stages,
+		"companion_approval": companion_approval,
+	}
+
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string(JSON.stringify(data, "\t"))
+
+func load_game() -> void:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return
+	var text := FileAccess.get_file_as_string(SAVE_PATH)
+	var parsed = JSON.parse_string(text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var data: Dictionary = parsed
+
+	_current_region_id = String(data.get("current_region_id", ""))
+	_current_location_id = String(data.get("current_location_id", ""))
+
+	var loaded_flags = data.get("flags", {})
+	if typeof(loaded_flags) == TYPE_DICTIONARY:
+		flags = loaded_flags
+
+	var loaded_quests = data.get("quest_stages", {})
+	if typeof(loaded_quests) == TYPE_DICTIONARY:
+		quest_stages = loaded_quests
+
+	var approvals := companion_approval.duplicate(true)
+	var loaded_approvals = data.get("companion_approval", {})
+	if typeof(loaded_approvals) == TYPE_DICTIONARY:
+		for k in loaded_approvals.keys():
+			approvals[String(k)] = int(loaded_approvals[k])
+	companion_approval = approvals

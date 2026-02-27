@@ -20,6 +20,10 @@ A starter scaffold for a UI-first 2D RPG:
 
 To play on Chromebook, export to Web (HTML5) and run the exported build in Chrome.
 
+## Save data
+
+The game autosaves to `user://save.json` (Godot user data folder).
+
 ## Next steps
 
 - Write dialogue in `data/dialogue/*.dlg` (plain text) and keep IDs stable.
