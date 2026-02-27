@@ -1,0 +1,128 @@
+extends Node
+
+static func load(dialogue_id: String) -> Dictionary:
+	var path := "res://data/dialogue/%s.dlg" % dialogue_id
+	var text := FileAccess.get_file_as_string(path)
+	return parse(text)
+
+static func parse(text: String) -> Dictionary:
+	var nodes := {}
+	var start := ""
+
+	var current_id := ""
+	var current := {}
+
+	var lines := text.split("\n")
+	for raw in lines:
+		var line := raw.strip_edges()
+		if line == "" or line.begins_with("#"):
+			continue
+
+		if line.begins_with("::"):
+			if current_id != "":
+				nodes[current_id] = current
+			current_id = line.substr(2).strip_edges()
+			if start == "":
+				start = current_id
+			current = {
+				"speaker": "",
+				"line": "",
+				"choices": [],
+				"effects": [],
+			}
+			continue
+
+		if current_id == "":
+			continue
+
+		if line == "end":
+			current["end"] = true
+			continue
+
+		if line.begins_with("speaker:"):
+			current["speaker"] = line.substr(8).strip_edges()
+			continue
+
+		if line.begins_with("line:"):
+			current["line"] = line.substr(5).strip_edges()
+			continue
+
+		if line.begins_with("*"):
+			var rest := line.substr(1).strip_edges()
+			var parts := rest.split("->", false, 2)
+			if parts.size() < 2:
+				continue
+			var choice_text := parts[0].strip_edges()
+			var rhs := parts[1].strip_edges()
+
+			var target := rhs
+			var check := null
+
+			var bstart := rhs.find("[")
+			if bstart != -1:
+				var bend := rhs.find("]", bstart)
+				if bend != -1:
+					target = rhs.substr(0, bstart).strip_edges()
+					var inside := rhs.substr(bstart + 1, bend - bstart - 1).strip_edges()
+					var tokens := inside.split(" ", false)
+					if tokens.size() >= 3 and tokens[0] == "check":
+						check = {
+							"skill": tokens[1],
+							"dc": int(tokens[2]),
+						}
+
+			var choice := {
+				"text": choice_text,
+				"goto": target,
+			}
+			if check != null:
+				choice["check"] = check
+
+			current["choices"].append(choice)
+			continue
+
+		if line.begins_with("+"):
+			var rest := line.substr(1).strip_edges()
+			var tokens := rest.split(" ", false)
+			if tokens.size() == 0:
+				continue
+			match tokens[0]:
+				"quest_stage":
+					if tokens.size() >= 3:
+						current["effects"].append({
+							"type": "quest_stage",
+							"quest": tokens[1],
+							"stage": int(tokens[2]),
+						})
+				"approval":
+					if tokens.size() >= 3:
+						current["effects"].append({
+							"type": "approval",
+							"companion": tokens[1],
+							"delta": int(tokens[2]),
+						})
+				"flag":
+					if tokens.size() >= 3:
+						var value_str := tokens[2]
+						var value
+						match value_str:
+							"true":
+								value = true
+							"false":
+								value = false
+							_:
+								value = value_str
+						current["effects"].append({
+							"type": "flag",
+							"flag": tokens[1],
+							"value": value,
+						})
+			continue
+
+	if current_id != "":
+		nodes[current_id] = current
+
+	return {
+		"nodes": nodes,
+		"start": start,
+	}

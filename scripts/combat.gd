@@ -2,8 +2,6 @@ extends Control
 
 signal finished
 
-class_name Combatant
-
 var _combatants: Array[Dictionary] = []
 var _turn_index := 0
 

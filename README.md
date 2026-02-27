@@ -22,6 +22,6 @@ To play on Chromebook, export to Web (HTML5) and run the exported build in Chrom
 
 ## Next steps
 
-- Replace the demo JSON dialogue with a real narrative format (Ink/Yarn-like) or build authoring tools.
+- Write dialogue in `data/dialogue/*.dlg` (plain text) and keep IDs stable.
 - Move regions/quests/locations into data files (JSON) and add save/load.
 - Expand combat to an action economy, abilities, targeting, statuses, and AI.

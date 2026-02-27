@@ -1,0 +1,30 @@
+# Dialogue file format
+# - Nodes start with ":: node_id"
+# - speaker: and line: define the text
+# - choices: start with "*" and use "->" to jump
+# - optional: [check <skill> <dc>]
+# - effects: start with "+"
+
+:: start
+speaker: Sera
+line: So. This is <b>Grayford</b>. You look like you've got questions.
+* Ask about the missing cart (Persuasion DC 12) -> cart [check persuasion 12]
+* Keep it brief. -> brief
+
+:: cart
+speaker: Sera
+line: Fine. People vanish on the road. Merchants complain. Guards shrug.
++ quest_stage missing_cart 1
++ approval sera 1
+end
+
+:: brief
+speaker: Sera
+line: Good. Let's not die in a ditch for small talk.
++ approval sera -1
+end
+
+:: failed_check
+speaker: Sera
+line: Nice try. If you want answers, earn them.
+end
