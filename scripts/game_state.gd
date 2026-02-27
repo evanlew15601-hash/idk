@@ -173,7 +173,8 @@ func load_game() -> void:
 			roster.append(String(m))
 
 	var loaded_active = data.get("active_party", null)
-	if typeof(loaded_active) == TYPE_ARRAY:
+	var has_active := typeof(loaded_active) == TYPE_ARRAY
+	if has_active:
 		active_party = []
 		for m in loaded_active:
 			active_party.append(String(m))
@@ -198,7 +199,7 @@ func load_game() -> void:
 			filtered_active.append(id)
 	active_party = filtered_active
 
-	if active_party.size() == 0:
+	if not has_active and typeof(legacy_party) != TYPE_ARRAY:
 		active_party = roster.duplicate()
 
 	var approvals := companion_approval.duplicate(true)

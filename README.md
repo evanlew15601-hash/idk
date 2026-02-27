@@ -38,11 +38,12 @@ The game autosaves to `user://save.json` (Godot user data folder).
 
 - Data: `scripts/game_data.gd` loads `data/*.json`
 - Rules: `scripts/world_rules.gd` (quest/location availability)
+  - Locations/quests can declare `required_companions: ["sera"]` in `data/regions.json`.
 - State/save: `scripts/game_state.gd` (autoload) saves to `user://save.json`
 - Party/companions:
   - `data/companions.json` (definitions, including basic combat stats)
   - `game_state.roster` (recruited companions)
-  - `game_state.active_party` (companions brought on the current outing)
+  - `game_state.active_party` (companions brought on the current outing; can be empty unless something is required)
   - `game_state.companion_approval`
 - Narrative:
   - `scripts/dialogue_text_db.gd` parses `data/dialogue/*.dlg`

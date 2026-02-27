@@ -7,10 +7,15 @@ signal start_combat
 var GameData := preload("res://scripts/game_data.gd")
 var WorldRules := preload("res://scripts/world_rules.gd")
 
+var _pending_location_id := ""
+var _pending_required_to_add: Array[String] = []
+
 func _ready() -> void:
 	$Panel/Root/Header/Back.pressed.connect(func(): back_to_world_map.emit())
 	$Panel/Root/Footer/Combat.pressed.connect(func(): start_combat.emit())
 	$Panel/Root/Body/Party/PartyActions/RecruitBrann.pressed.connect(_on_recruit_brann)
+	$RequireBringDialog.confirmed.connect(_on_require_confirmed)
+	$RequireBringDialog.canceled.connect(_on_require_canceled)
 	_refresh()
 
 func _refresh() -> void:
@@ -21,8 +26,17 @@ func _refresh() -> void:
 		child.queue_free()
 	for loc in WorldRules.available_locations(region, game_state):
 		var b := Button.new()
-		b.text = String(loc.get("name", loc.get("id", "Location")))
-		b.pressed.connect(func(): enter_location.emit(String(loc.get("id", ""))))
+		var loc_id := String(loc.get("id", ""))
+		var label := String(loc.get("name", loc_id != "" ? loc_id : "Location"))
+
+		var required := _required_companions(loc)
+		if required.size() > 0:
+			label += " (requires %s)" % ", ".join(required.map(func(id): return GameData.get_companion_name(id)))
+
+		var not_recruited := _missing_not_recruited(required)
+		b.disabled = not_recruited.size() > 0
+		b.text = label
+		b.pressed.connect(func(loc_data = loc): _try_enter_location(loc_data))
 		$Panel/Root/Body/Locations/LocationsList.add_child(b)
 
 	for child in $Panel/Root/Body/Quests/QuestsList.get_children():
@@ -31,7 +45,11 @@ func _refresh() -> void:
 		var quest_id := String(q.get("id", ""))
 		var stage := game_state.get_quest_stage(quest_id)
 		var label := Label.new()
-		label.text = "%s (stage %d)" % [GameData.get_quest_name(quest_id), stage]
+		var text := "%s (stage %d)" % [GameData.get_quest_name(quest_id), stage]
+		var required := _required_companions(q)
+		if required.size() > 0:
+			text += " (requires %s)" % ", ".join(required.map(func(id): return GameData.get_companion_name(id)))
+		label.text = text
 		$Panel/Root/Body/Quests/QuestsList.add_child(label)
 
 	_refresh_party()
@@ -65,6 +83,66 @@ func _toggle_active(companion_id: String) -> void:
 	else:
 		game_state.add_to_active_party(companion_id)
 	_refresh_party()
+
+func _required_companions(entry: Dictionary) -> Array[String]:
+	var raw = entry.get("required_companions", [])
+	if typeof(raw) != TYPE_ARRAY:
+		return []
+	var result: Array[String] = []
+	for v in raw:
+		var id := String(v)
+		if id != "":
+			result.append(id)
+	return result
+
+func _missing_not_recruited(required: Array[String]) -> Array[String]:
+	var missing: Array[String] = []
+	for id in required:
+		if not game_state.is_recruited(id):
+			missing.append(id)
+	return missing
+
+func _missing_not_active(required: Array[String]) -> Array[String]:
+	var missing: Array[String] = []
+	for id in required:
+		if not game_state.is_in_active_party(id):
+			missing.append(id)
+	return missing
+
+func _try_enter_location(loc: Dictionary) -> void:
+	var location_id := String(loc.get("id", ""))
+	if location_id == "":
+		return
+
+	var required := _required_companions(loc)
+	var not_recruited := _missing_not_recruited(required)
+	if not_recruited.size() > 0:
+		$RequireBlockedDialog.dialog_text = "Requires: %s\nRecruit them before entering." % ", ".join(not_recruited.map(func(id): return GameData.get_companion_name(id)))
+		$RequireBlockedDialog.popup_centered()
+		return
+
+	var not_active := _missing_not_active(required)
+	if not_active.size() > 0:
+		_pending_location_id = location_id
+		_pending_required_to_add = not_active
+		$RequireBringDialog.dialog_text = "Requires: %s\nBring them on this outing?" % ", ".join(not_active.map(func(id): return GameData.get_companion_name(id)))
+		$RequireBringDialog.popup_centered()
+		return
+
+	enter_location.emit(location_id)
+
+func _on_require_confirmed() -> void:
+	for id in _pending_required_to_add:
+		game_state.add_to_active_party(id)
+	var loc_id := _pending_location_id
+	_pending_location_id = ""
+	_pending_required_to_add = []
+	_refresh_party()
+	enter_location.emit(loc_id)
+
+func _on_require_canceled() -> void:
+	_pending_location_id = ""
+	_pending_required_to_add = []
 
 func _on_recruit_brann() -> void:
 	game_state.recruit("brann")
