@@ -136,7 +136,9 @@ func _apply_effects(effects: Array) -> void:
 			"approval":
 				_state.add_approval(String(e.get("companion", "")), int(e.get("delta", 0)))
 			"party_add":
-				_state.recruit(String(e.get("member", "")))
+				var member_id := String(e.get("member", ""))
+				_state.recruit(member_id)
+				_state.add_to_active_party(member_id)
 			"party_remove":
 				_state.dismiss(String(e.get("member", "")))
 			"flag":

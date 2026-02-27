@@ -35,15 +35,18 @@ func _show_region_hub() -> void:
 
 func _on_back_to_world_map() -> void:
 	game_state.current_location_id = ""
+	game_state.current_quest_id = ""
 	game_state.current_region_id = ""
 	_show_world_map()
 
 func _on_enter_location(location_id: String) -> void:
+	game_state.current_quest_id = ""
 	game_state.current_location_id = location_id
 	_show_dialogue("intro")
 
 func _on_start_quest(quest_id: String) -> void:
 	game_state.current_location_id = ""
+	game_state.current_quest_id = quest_id
 	_show_dialogue(quest_id)
 
 func _show_dialogue(dialogue_id: String) -> void:

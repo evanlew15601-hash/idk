@@ -41,7 +41,9 @@ The game autosaves to `user://save.json` (Godot user data folder).
   - Locations/quests can declare `required_companions: ["sera"]` in `data/regions.json`.
     - If required companions are recruited but not in `active_party`, the UI prompts to bring them.
     - If required companions aren’t recruited, the action is blocked.
+    - While you’re in a location/quest that requires someone, the Party UI won’t let you remove them from `active_party`.
 - State/save: `scripts/game_state.gd` (autoload) saves to `user://save.json`
+  - `game_state.current_location_id` / `game_state.current_quest_id` track what you’re currently doing (used for required-companion enforcement).
 - Party/companions:
   - `data/companions.json` (definitions, including basic combat stats)
   - `game_state.roster` (recruited companions)

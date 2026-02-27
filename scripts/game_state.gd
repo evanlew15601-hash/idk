@@ -25,6 +25,16 @@ var current_location_id: String:
 		_current_location_id = value
 		_maybe_save()
 
+var _current_quest_id: String = ""
+var current_quest_id: String:
+	get:
+		return _current_quest_id
+	set(value):
+		if _current_quest_id == value:
+			return
+		_current_quest_id = value
+		_maybe_save()
+
 var flags := {}
 var quest_stages := {}
 
@@ -116,6 +126,7 @@ func save_game() -> void:
 		"version": SAVE_VERSION,
 		"current_region_id": _current_region_id,
 		"current_location_id": _current_location_id,
+		"current_quest_id": _current_quest_id,
 		"flags": flags,
 		"quest_stages": quest_stages,
 		"roster": roster,
@@ -132,6 +143,7 @@ func reset_game() -> void:
 	_autosave_enabled = false
 	_current_region_id = ""
 	_current_location_id = ""
+	_current_quest_id = ""
 	flags = {}
 	quest_stages = {}
 	roster = ["sera"]
@@ -157,6 +169,7 @@ func load_game() -> void:
 
 	_current_region_id = String(data.get("current_region_id", ""))
 	_current_location_id = String(data.get("current_location_id", ""))
+	_current_quest_id = String(data.get("current_quest_id", ""))
 
 	var loaded_flags = data.get("flags", {})
 	if typeof(loaded_flags) == TYPE_DICTIONARY:

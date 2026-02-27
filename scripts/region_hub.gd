@@ -14,7 +14,7 @@ var _pending_required_to_add: Array[String] = []
 
 func _ready() -> void:
 	$Panel/Root/Header/Back.pressed.connect(func(): back_to_world_map.emit())
-	$Panel/Root/Footer/Combat.pressed.connect(func(): start_combat.emit())
+	$Panel/Root/Footer/Combat.pressed.connect(_on_combat_pressed)
 	$Panel/Root/Body/Party/PartyActions/RecruitBrann.pressed.connect(_on_recruit_brann)
 	$RequireBringDialog.confirmed.connect(_on_require_confirmed)
 	$RequireBringDialog.canceled.connect(_on_require_canceled)
@@ -79,6 +79,7 @@ func _refresh_party() -> void:
 	for child in $Panel/Root/Body/Party/PartyList.get_children():
 		child.queue_free()
 
+	var required_now := _current_context_required_companions()
 	for companion_id in game_state.roster:
 		var row := HBoxContainer.new()
 
@@ -92,6 +93,9 @@ func _refresh_party() -> void:
 		var btn := Button.new()
 		btn.text = game_state.is_in_active_party(companion_id) ? "Leave" : "Bring"
 		btn.pressed.connect(func(): _toggle_active(companion_id))
+		if game_state.is_in_active_party(companion_id) and required_now.has(companion_id):
+			btn.disabled = true
+			btn.tooltip_text = "Required right now"
 		row.add_child(btn)
 
 		$Panel/Root/Body/Party/PartyList.add_child(row)
@@ -104,6 +108,47 @@ func _toggle_active(companion_id: String) -> void:
 	else:
 		game_state.add_to_active_party(companion_id)
 	_refresh_party()
+
+func _current_context_required_companions() -> Array[String]:
+	var region := GameData.get_region(game_state.current_region_id)
+	if game_state.current_quest_id != "":
+		for q in region.get("quests", []):
+			if typeof(q) != TYPE_DICTIONARY:
+				continue
+			var qd: Dictionary = q
+			if String(qd.get("id", "")) == game_state.current_quest_id:
+				return _required_companions(qd)
+		return []
+
+	if game_state.current_location_id != "":
+		for loc in region.get("locations", []):
+			if typeof(loc) != TYPE_DICTIONARY:
+				continue
+			var ld: Dictionary = loc
+			if String(ld.get("id", "")) == game_state.current_location_id:
+				return _required_companions(ld)
+		return []
+
+	return []
+
+func _on_combat_pressed() -> void:
+	var required := _current_context_required_companions()
+	var not_recruited := _missing_not_recruited(required)
+	if not_recruited.size() > 0:
+		$RequireBlockedDialog.dialog_text = "Requires: %s\nRecruit them before combat." % ", ".join(not_recruited.map(func(id): return GameData.get_companion_name(id)))
+		$RequireBlockedDialog.popup_centered()
+		return
+
+	var not_active := _missing_not_active(required)
+	if not_active.size() > 0:
+		_pending_action_type = "combat"
+		_pending_action_id = ""
+		_pending_required_to_add = not_active
+		$RequireBringDialog.dialog_text = "Requires: %s\nBring them before combat?" % ", ".join(not_active.map(func(id): return GameData.get_companion_name(id)))
+		$RequireBringDialog.popup_centered()
+		return
+
+	start_combat.emit()
 
 func _required_companions(entry: Dictionary) -> Array[String]:
 	var raw = entry.get("required_companions", [])
@@ -169,6 +214,8 @@ func _on_require_confirmed() -> void:
 			enter_location.emit(action_id)
 		"quest":
 			start_quest.emit(action_id)
+		"combat":
+			start_combat.emit()
 
 func _on_require_canceled() -> void:
 	_pending_action_type = ""
