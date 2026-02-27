@@ -84,5 +84,9 @@ func _apply_effects(effects: Array) -> void:
 				_state.set_quest_stage(String(e.get("quest", "")), int(e.get("stage", 0)))
 			"approval":
 				_state.add_approval(String(e.get("companion", "")), int(e.get("delta", 0)))
+			"party_add":
+				_state.add_to_party(String(e.get("member", "")))
+			"party_remove":
+				_state.remove_from_party(String(e.get("member", "")))
 			"flag":
 				_state.set_flag(String(e.get("flag", "")), e.get("value", true))

@@ -50,6 +50,22 @@ text = "Quests"
 
 [node name="QuestsList" type="VBoxContainer" parent="Panel/Root/Body/Quests"]
 
+[node name="Party" type="VBoxContainer" parent="Panel/Root/Body"]
+size_flags_horizontal = 3
+
+[node name="PartyTitle" type="Label" parent="Panel/Root/Body/Party"]
+text = "Party"
+
+[node name="PartyList" type="VBoxContainer" parent="Panel/Root/Body/Party"]
+
+[node name="PartyActions" type="HBoxContainer" parent="Panel/Root/Body/Party"]
+
+[node name="RecruitBrann" type="Button" parent="Panel/Root/Body/Party/PartyActions"]
+text = "Recruit Brann"
+
+[node name="DismissBrann" type="Button" parent="Panel/Root/Body/Party/PartyActions"]
+text = "Dismiss Brann"
+
 [node name="Footer" type="HBoxContainer" parent="Panel/Root"]
 
 [node name="Combat" type="Button" parent="Panel/Root/Footer"]

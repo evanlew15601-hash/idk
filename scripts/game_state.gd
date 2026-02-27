@@ -27,8 +27,12 @@ var current_location_id: String:
 
 var flags := {}
 var quest_stages := {}
+
+var party: Array[String] = ["player", "sera"]
+
 var companion_approval := {
 	"sera": 0,
+	"brann": 0,
 }
 
 var skills := {
@@ -56,8 +60,29 @@ func set_quest_stage(quest_id: String, stage: int) -> void:
 	quest_stages[quest_id] = stage
 	_maybe_save()
 
+func get_approval(companion_id: String) -> int:
+	return int(companion_approval.get(companion_id, 0))
+
 func add_approval(companion_id: String, delta: int) -> void:
 	companion_approval[companion_id] = int(companion_approval.get(companion_id, 0)) + delta
+	_maybe_save()
+
+func is_in_party(member_id: String) -> bool:
+	return party.has(member_id)
+
+func add_to_party(member_id: String) -> void:
+	if party.has(member_id):
+		return
+	party.append(member_id)
+	_maybe_save()
+
+func remove_from_party(member_id: String) -> void:
+	if member_id == "player":
+		return
+	var idx := party.find(member_id)
+	if idx == -1:
+		return
+	party.remove_at(idx)
 	_maybe_save()
 
 func get_skill_bonus(skill_id: String) -> int:
@@ -75,6 +100,7 @@ func save_game() -> void:
 		"current_location_id": _current_location_id,
 		"flags": flags,
 		"quest_stages": quest_stages,
+		"party": party,
 		"companion_approval": companion_approval,
 	}
 
@@ -89,8 +115,10 @@ func reset_game() -> void:
 	_current_location_id = ""
 	flags = {}
 	quest_stages = {}
+	party = ["player", "sera"]
 	companion_approval = {
 		"sera": 0,
+		"brann": 0,
 	}
 	_autosave_enabled = true
 
@@ -117,6 +145,14 @@ func load_game() -> void:
 	var loaded_quests = data.get("quest_stages", {})
 	if typeof(loaded_quests) == TYPE_DICTIONARY:
 		quest_stages = loaded_quests
+
+	var loaded_party = data.get("party", null)
+	if typeof(loaded_party) == TYPE_ARRAY:
+		party = []
+		for m in loaded_party:
+			party.append(String(m))
+		if not party.has("player"):
+			party.push_front("player")
 
 	var approvals := companion_approval.duplicate(true)
 	var loaded_approvals = data.get("companion_approval", {})

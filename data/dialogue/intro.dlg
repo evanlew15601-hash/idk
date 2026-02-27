@@ -3,7 +3,7 @@
 # - speaker: and line: define the text
 # - choices: start with "*" and use "->" to jump
 # - optional: [check <skill> <dc>]
-# - effects: start with "+"
+# - effects: start with "+" (quest_stage / approval / party_add / party_remove / flag)
 
 :: start
 speaker: Sera

@@ -109,6 +109,18 @@ static func parse(text: String) -> Dictionary:
 							"companion": tokens[1],
 							"delta": int(tokens[2]),
 						})
+				"party_add":
+					if tokens.size() >= 2:
+						current["effects"].append({
+							"type": "party_add",
+							"member": tokens[1],
+						})
+				"party_remove":
+					if tokens.size() >= 2:
+						current["effects"].append({
+							"type": "party_remove",
+							"member": tokens[1],
+						})
 				"flag":
 					if tokens.size() >= 3:
 						var value_str := tokens[2]
