@@ -7,7 +7,7 @@
 
 :: start
 speaker: Sera
-line: So. This is <b>Grayford</b>. You look like you've got questions.
+line: So. This place. You look like you've got questions.
 goto: brann_banter
 
 :: brann_banter

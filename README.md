@@ -59,6 +59,7 @@ The game autosaves to `user://save.json` (Godot user data folder).
 ## Next steps
 
 - Write dialogue in `data/dialogue/*.dlg` (plain text) and keep IDs stable.
+  - Entering a location looks for `data/dialogue/<location_id>.dlg` (falls back to `intro.dlg`).
   - Starting a quest looks for `data/dialogue/<quest_id>.dlg`.
   - Convention: quest stage >= `WorldRules.QUEST_COMPLETE_STAGE` (currently 999) means “complete” (clears `current_quest_id` when dialogue ends).
 - Edit regions/locations in `data/regions.json` and quest names in `data/quests.json`.

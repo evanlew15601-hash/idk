@@ -1,0 +1,9 @@
+:: start
+speaker: Narrator
+line: The stones here remember things people try to forget.
+goto: sera
+
+:: sera
+speaker: Sera
+line: Keep close. Old places make liars out of the brave.
+end

@@ -44,7 +44,12 @@ func _on_back_to_world_map() -> void:
 func _on_enter_location(location_id: String) -> void:
 	game_state.current_quest_id = ""
 	game_state.current_location_id = location_id
-	_show_dialogue("intro")
+
+	var dialogue_id := location_id
+	if not FileAccess.file_exists("res://data/dialogue/%s.dlg" % dialogue_id):
+		dialogue_id = "intro"
+
+	_show_dialogue(dialogue_id)
 
 func _on_start_quest(quest_id: String) -> void:
 	game_state.current_location_id = ""

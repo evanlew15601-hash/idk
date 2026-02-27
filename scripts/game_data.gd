@@ -145,9 +145,15 @@ static func _validate_data() -> void:
 			if typeof(loc) != TYPE_DICTIONARY:
 				continue
 			var ld: Dictionary = loc
+			var location_id := String(ld.get("id", ""))
+			if location_id != "":
+				var dlg_path := "res://data/dialogue/%s.dlg" % location_id
+				if not FileAccess.file_exists(dlg_path):
+					push_warning("Missing location dialogue: %s" % dlg_path)
+
 			for cid in WorldRules.required_companions(ld):
 				if not _companions_by_id.has(cid):
-					push_error("regions.json: region '%s' location '%s' requires unknown companion '%s'" % [region_id, String(ld.get("id", "")), cid])
+					push_error("regions.json: region '%s' location '%s' requires unknown companion '%s'" % [region_id, location_id, cid])
 
 		for q in region.get("quests", []):
 			if typeof(q) != TYPE_DICTIONARY:

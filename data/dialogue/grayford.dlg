@@ -1,0 +1,47 @@
+:: start
+speaker: Sera
+line: So. This is <b>Grayford</b>. You look like you've got questions.
+goto: brann_banter
+
+:: brann_banter
+when: active_has brann
+speaker: Brann
+line: Just keep your voice down. Folks here hear trouble before they see it.
+goto: start_choices
+
+:: start_choices
+speaker: Sera
+line: Ask. Or don't. But decide fast.
+* Ask about the missing cart (Persuasion DC 12) -> cart [check persuasion 12]
+* Ask who Brann is. -> recruit_brann [if_not recruited_has brann]
+* Keep it brief. -> brief
+
+:: cart
+speaker: Sera
+line: Fine. People vanish on the road. Merchants complain. Guards shrug.
++ quest_stage missing_cart 1
++ approval sera 1
+end
+
+:: recruit_brann
+speaker: Sera
+line: Brann? A blade-for-hire. Loud when he wants you to notice him.
++ party_add brann
++ approval brann 1
+goto: recruit_brann_2
+
+:: recruit_brann_2
+speaker: Sera
+line: Fine. If he's coming, he's doing it properly.
+goto: start_choices
+
+:: brief
+speaker: Sera
+line: Good. Let's not die in a ditch for small talk.
++ approval sera -1
+end
+
+:: failed_check
+speaker: Sera
+line: Nice try. If you want answers, earn them.
+end

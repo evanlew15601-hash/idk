@@ -1,0 +1,25 @@
+:: start
+speaker: Narrator
+line: Breakwater's docks creak under salt and rope. Seabirds argue over scraps.
+goto: choices
+
+:: choices
+speaker: Narrator
+line: The tide is coming in.
+* Look for Brann. -> recruit_brann [if_not recruited_has brann]
+* Head back to the hub. -> leave
+
+:: recruit_brann
+speaker: Brann
+line: If you're hiring, make it quick. If you're not, stop staring.
++ party_add brann
++ approval brann 1
+goto: recruit_brann_2
+
+:: recruit_brann_2
+speaker: Narrator
+line: Brann falls in beside you like he was always meant to.
+goto: choices
+
+:: leave
+end
