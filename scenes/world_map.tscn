@@ -35,5 +35,5 @@ size_flags_horizontal = 3
 text = "New Game (reset save)"
 
 [node name="Hint" type="Label" parent="Panel/VBox"]
-text = "Regions are loaded from JSON. New Game clears save data."
+text = "Regions are loaded from JSON. New Game clears save data and returns to character creation."
 autowrap_mode = 3

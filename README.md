@@ -20,9 +20,21 @@ A starter scaffold for a UI-first 2D RPG:
 
 To play on Chromebook, export to Web (HTML5) and run the exported build in Chrome.
 
+## Character creator
+
+On first boot (or after **New Game**), the game shows a simple character creator where you choose:
+
+- Player name
+- A portrait (SVG assets in-repo)
+- A background (modifies starting Persuasion)
+
 ## Save data
 
-The game autosaves to `user://save.json` (Godot user data folder).
+The game autosaves to `user://save.json` (Godot user data folder), including character info (name/portrait/background/skills).
+
+## Assets
+
+- Portrait SVGs in `assets/portraits/` are released under **CC0 1.0** (see `assets/portraits/README.md`).
 
 ## Validation
 

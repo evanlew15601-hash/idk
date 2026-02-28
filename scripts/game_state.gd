@@ -4,7 +4,16 @@ signal quest_stage_changed(quest_id: String, old_stage: int, new_stage: int)
 signal companion_recruited(companion_id: String)
 
 const SAVE_PATH := "user://save.json"
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
+
+const DEFAULT_SKILLS := {
+	"persuasion": 3,
+}
+
+var player_name := ""
+var player_portrait_id := ""
+var player_portrait_path := ""
+var player_background_id := ""
 
 var _autosave_enabled := true
 
@@ -59,9 +68,7 @@ var companion_approval := {
 	"brann": 0,
 }
 
-var skills := {
-	"persuasion": 3,
-}
+var skills := DEFAULT_SKILLS.duplicate(true)
 
 func _ready() -> void:
 	load_game()
@@ -134,6 +141,20 @@ func remove_from_active_party(companion_id: String) -> void:
 func get_skill_bonus(skill_id: String) -> int:
 	return int(skills.get(skill_id, 0))
 
+func get_default_skills() -> Dictionary:
+	return DEFAULT_SKILLS.duplicate(true)
+
+func is_character_created() -> bool:
+	return player_name.strip_edges() != ""
+
+func create_character(new_player_name: String, new_portrait_id: String, new_portrait_path: String, new_background_id: String, new_skills: Dictionary) -> void:
+	player_name = new_player_name.strip_edges()
+	player_portrait_id = new_portrait_id
+	player_portrait_path = new_portrait_path
+	player_background_id = new_background_id
+	skills = new_skills.duplicate(true)
+	_maybe_save()
+
 func _maybe_save() -> void:
 	if not _autosave_enabled:
 		return
@@ -142,6 +163,11 @@ func _maybe_save() -> void:
 func save_game() -> void:
 	var data := {
 		"version": SAVE_VERSION,
+		"player_name": player_name,
+		"player_portrait_id": player_portrait_id,
+		"player_portrait_path": player_portrait_path,
+		"player_background_id": player_background_id,
+		"skills": skills,
 		"current_region_id": _current_region_id,
 		"current_location_id": _current_location_id,
 		"current_quest_id": _current_quest_id,
@@ -160,6 +186,11 @@ func save_game() -> void:
 
 func reset_game() -> void:
 	_autosave_enabled = false
+	player_name = ""
+	player_portrait_id = ""
+	player_portrait_path = ""
+	player_background_id = ""
+	skills = DEFAULT_SKILLS.duplicate(true)
 	_current_region_id = ""
 	_current_location_id = ""
 	_current_quest_id = ""
@@ -186,6 +217,22 @@ func load_game() -> void:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return
 	var data: Dictionary = parsed
+
+	player_name = String(data.get("player_name", ""))
+	player_portrait_id = String(data.get("player_portrait_id", ""))
+	player_portrait_path = String(data.get("player_portrait_path", ""))
+	player_background_id = String(data.get("player_background_id", ""))
+
+	var loaded_version := int(data.get("version", 0))
+	if loaded_version < 2 and player_name.strip_edges() == "":
+		player_name = "Player"
+
+	var loaded_skills = data.get("skills", null)
+	var merged_skills := DEFAULT_SKILLS.duplicate(true)
+	if typeof(loaded_skills) == TYPE_DICTIONARY:
+		for k in loaded_skills.keys():
+			merged_skills[String(k)] = int(loaded_skills[k])
+	skills = merged_skills
 
 	_current_region_id = String(data.get("current_region_id", ""))
 	_current_location_id = String(data.get("current_location_id", ""))

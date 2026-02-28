@@ -1,0 +1,103 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/character_creator.gd" id="1"]
+
+[node name="CharacterCreator" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Panel" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Center" type="CenterContainer" parent="Panel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Center"]
+custom_minimum_size = Vector2(860, 560)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+alignment = 1
+
+[node name="Title" type="Label" parent="Panel/Center/VBox"]
+text = "Create Your Character"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Panel/Center/VBox"]
+text = "Name your hero, pick a portrait, and choose a background."
+horizontal_alignment = 1
+
+[node name="SpacerTop" type="Control" parent="Panel/Center/VBox"]
+custom_minimum_size = Vector2(0, 8)
+
+[node name="NameRow" type="HBoxContainer" parent="Panel/Center/VBox"]
+size_flags_horizontal = 3
+
+[node name="NameLabel" type="Label" parent="Panel/Center/VBox/NameRow"]
+text = "Name:"
+
+[node name="NameEdit" type="LineEdit" parent="Panel/Center/VBox/NameRow"]
+size_flags_horizontal = 3
+placeholder_text = "Enter name"
+
+[node name="SpacerMid" type="Control" parent="Panel/Center/VBox"]
+custom_minimum_size = Vector2(0, 12)
+
+[node name="PortraitSection" type="VBoxContainer" parent="Panel/Center/VBox"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="PortraitTitle" type="Label" parent="Panel/Center/VBox/PortraitSection"]
+text = "Portrait"
+
+[node name="PortraitContent" type="HBoxContainer" parent="Panel/Center/VBox/PortraitSection"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="PortraitList" type="ItemList" parent="Panel/Center/VBox/PortraitSection/PortraitContent"]
+custom_minimum_size = Vector2(520, 280)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+allow_reselect = true
+
+[node name="PortraitPreview" type="TextureRect" parent="Panel/Center/VBox/PortraitSection/PortraitContent"]
+custom_minimum_size = Vector2(220, 220)
+size_flags_horizontal = 0
+size_flags_vertical = 0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SpacerMid2" type="Control" parent="Panel/Center/VBox"]
+custom_minimum_size = Vector2(0, 10)
+
+[node name="BackgroundRow" type="HBoxContainer" parent="Panel/Center/VBox"]
+size_flags_horizontal = 3
+
+[node name="BackgroundLabel" type="Label" parent="Panel/Center/VBox/BackgroundRow"]
+text = "Background:"
+
+[node name="BackgroundOption" type="OptionButton" parent="Panel/Center/VBox/BackgroundRow"]
+size_flags_horizontal = 3
+
+[node name="SkillsLabel" type="Label" parent="Panel/Center/VBox"]
+text = "Skills:"
+
+[node name="ErrorLabel" type="Label" parent="Panel/Center/VBox"]
+text = ""
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/Center/VBox"]
+alignment = 1
+
+[node name="Confirm" type="Button" parent="Panel/Center/VBox/Buttons"]
+text = "Start Adventure"

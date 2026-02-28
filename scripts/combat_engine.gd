@@ -15,9 +15,9 @@ func setup(combatants: Array[Dictionary]) -> void:
 	_result = ""
 	_advance_to_next_alive()
 
-func setup_demo() -> void:
+func setup_demo(player_display_name: String = "You") -> void:
 	setup([
-		{"id": "player", "name": "You", "team": "party", "hp": 18, "ac": 14, "init": randi_range(1, 20) + 2},
+		{"id": "player", "name": player_display_name, "team": "party", "hp": 18, "ac": 14, "init": randi_range(1, 20) + 2},
 		{"id": "sera", "name": "Sera", "team": "party", "hp": 14, "ac": 13, "init": randi_range(1, 20) + 3},
 		{"id": "bandit", "name": "Bandit", "team": "enemy", "hp": 12, "ac": 12, "init": randi_range(1, 20) + 1},
 	])

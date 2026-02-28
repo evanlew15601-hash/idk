@@ -7,6 +7,11 @@ var WorldRules := preload("res://scripts/world_rules.gd")
 func _ready() -> void:
 	add_child(container)
 	container.anchors_preset = Control.PRESET_FULL_RECT
+
+	if not game_state.is_character_created():
+		_show_character_creator()
+		return
+
 	if game_state.current_region_id != "":
 		_show_region_hub()
 		return
@@ -16,11 +21,25 @@ func _clear_container() -> void:
 	for child in container.get_children():
 		child.queue_free()
 
+func _show_character_creator() -> void:
+	_clear_container()
+	var scene := preload("res://scenes/character_creator.tscn").instantiate()
+	container.add_child(scene)
+	scene.finished.connect(_on_character_creator_finished)
+
+func _on_character_creator_finished() -> void:
+	_show_world_map()
+
+func _on_new_game_requested() -> void:
+	game_state.reset_game()
+	_show_character_creator()
+
 func _show_world_map() -> void:
 	_clear_container()
 	var scene := preload("res://scenes/world_map.tscn").instantiate()
 	container.add_child(scene)
 	scene.region_selected.connect(_on_region_selected)
+	scene.new_game_requested.connect(_on_new_game_requested)
 
 func _on_region_selected(region_id: String) -> void:
 	game_state.current_region_id = region_id

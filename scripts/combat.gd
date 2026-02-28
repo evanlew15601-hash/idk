@@ -38,9 +38,12 @@ func _build_demo_encounter() -> Array[Dictionary]:
 
 func _build_party_combatant(member_id: String) -> Dictionary:
 	if member_id == "player":
+		var pname := String(game_state.player_name).strip_edges()
+		if pname == "":
+			pname = "You"
 		return {
 			"id": "player",
-			"name": "You",
+			"name": pname,
 			"team": "party",
 			"hp": 18,
 			"ac": 14,

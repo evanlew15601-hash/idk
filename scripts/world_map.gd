@@ -1,6 +1,7 @@
 extends Control
 
 signal region_selected(region_id: String)
+signal new_game_requested
 
 var GameData := preload("res://scripts/game_data.gd")
 var WorldRules := preload("res://scripts/world_rules.gd")
@@ -34,5 +35,4 @@ func _refresh_regions() -> void:
 		$Panel/VBox/RegionsList.add_child(b)
 
 func _on_new_game() -> void:
-	game_state.reset_game()
-	_refresh_regions()
+	new_game_requested.emit()
