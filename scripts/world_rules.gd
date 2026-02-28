@@ -26,8 +26,6 @@ static func available_quests(region: Dictionary, state: Node) -> Array:
 		var stage := state.get_quest_stage(quest_id)
 		if stage < min_stage:
 			continue
-		if stage >= QUEST_COMPLETE_STAGE:
-			continue
 		result.append(q)
 	return result
 

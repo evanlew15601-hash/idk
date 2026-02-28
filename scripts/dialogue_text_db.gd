@@ -193,5 +193,20 @@ static func _parse_condition(expr: String):
 			if tokens.size() < 3:
 				return null
 			return {"type": "quest_stage_at_least", "quest": String(tokens[1]), "stage": int(tokens[2]), "not": negate}
+		"flag_set":
+			return {"type": "flag_set", "flag": String(tokens[1]), "not": negate}
+		"flag_is":
+			if tokens.size() < 3:
+				return null
+			var raw_val := tokens.slice(2, tokens.size()).join(" ")
+			var value
+			match raw_val:
+				"true":
+					value = true
+				"false":
+					value = false
+				_:
+					value = raw_val.is_valid_int() ? int(raw_val) : raw_val
+			return {"type": "flag_is", "flag": String(tokens[1]), "value": value, "not": negate}
 
 	return null

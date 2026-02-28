@@ -8,7 +8,6 @@ when: quest_stage_is missing_cart 1
 speaker: Sera
 line: Wheel ruts. Spilled grain. Someone dragged the cart off-road toward Grayford... good. Now we make someone talk.
 + quest_stage missing_cart 2
-end
 
 goto: sera
 

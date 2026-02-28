@@ -148,6 +148,12 @@ func _available_choices() -> Array:
 	return result
 
 func _eval_condition(cond) -> bool:
+	if typeof(cond) == TYPE_ARRAY:
+		for c in cond:
+			if not _eval_condition(c):
+				return false
+		return true
+
 	if typeof(cond) != TYPE_DICTIONARY:
 		return true
 	var cd: Dictionary = cond
@@ -164,6 +170,10 @@ func _eval_condition(cond) -> bool:
 			ok = _state.get_quest_stage(String(cd.get("quest", ""))) == int(cd.get("stage", 0))
 		"quest_stage_at_least":
 			ok = _state.get_quest_stage(String(cd.get("quest", ""))) >= int(cd.get("stage", 0))
+		"flag_set":
+			ok = bool(_state.get_flag(String(cd.get("flag", "")), false))
+		"flag_is":
+			ok = _state.get_flag(String(cd.get("flag", "")), null) == cd.get("value", null)
 		_:
 			ok = true
 	return negate ? (not ok) : ok

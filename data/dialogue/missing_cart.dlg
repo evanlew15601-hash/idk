@@ -2,7 +2,8 @@
 goto: complete_killed
 
 :: complete_killed
-when: quest_stage_is missing_cart 1001
+when: quest_stage_at_least missing_cart 999
+when: flag_is missing_cart_outcome killed
 speaker: Sera
 line: You did what needed doing. Just don't pretend it was clean.
 end
@@ -10,7 +11,8 @@ end
 goto: complete_surrendered
 
 :: complete_surrendered
-when: quest_stage_is missing_cart 1002
+when: quest_stage_at_least missing_cart 999
+when: flag_is missing_cart_outcome surrendered
 speaker: Sera
 line: Surrender. Chains. Grayford gets to call it "justice".
 end
@@ -18,7 +20,8 @@ end
 goto: complete_spared
 
 :: complete_spared
-when: quest_stage_is missing_cart 1003
+when: quest_stage_at_least missing_cart 999
+when: flag_is missing_cart_outcome spared
 speaker: Sera
 line: You let them run. If Grayford bleeds again, it's on your hands.
 end
@@ -26,7 +29,8 @@ end
 goto: complete_intimidated
 
 :: complete_intimidated
-when: quest_stage_is missing_cart 1004
+when: quest_stage_at_least missing_cart 999
+when: flag_is missing_cart_outcome intimidated
 speaker: Sera
 line: Fear did the work. That's rare. Don't get used to it.
 end

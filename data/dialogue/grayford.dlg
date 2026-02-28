@@ -17,7 +17,8 @@ line: Ask. Or don't. But decide fast.
 * Keep it brief. -> brief
 
 :: cart_complete_killed
-when: quest_stage_is missing_cart 1001
+when: quest_stage_at_least missing_cart 999
+when: flag_is missing_cart_outcome killed
 speaker: Sera
 line: That's one way to solve it. Grayford won't ask how, not if the road stays open.
 end
@@ -25,7 +26,8 @@ end
 goto: cart_complete_surrendered
 
 :: cart_complete_surrendered
-when: quest_stage_is missing_cart 1002
+when: quest_stage_at_least missing_cart 999
+when: flag_is missing_cart_outcome surrendered
 speaker: Sera
 line: You made them surrender. Maybe Grayford deserves mercy. Maybe it doesn't.
 end
@@ -33,7 +35,8 @@ end
 goto: cart_complete_spared
 
 :: cart_complete_spared
-when: quest_stage_is missing_cart 1003
+when: quest_stage_at_least missing_cart 999
+when: flag_is missing_cart_outcome spared
 speaker: Sera
 line: You let thieves walk. Just remember whose carts vanish next.
 end
@@ -41,7 +44,8 @@ end
 goto: cart_complete_intimidated
 
 :: cart_complete_intimidated
-when: quest_stage_is missing_cart 1004
+when: quest_stage_at_least missing_cart 999
+when: flag_is missing_cart_outcome intimidated
 speaker: Sera
 line: No blood. No witnesses. Just fear doing what steel usually does.
 end
